@@ -1,0 +1,123 @@
+package io.github.ibnkabed.locational
+
+import android.Manifest
+import android.graphics.Bitmap
+import android.location.LocationManager
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.rule.GrantPermissionRule
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/**
+ * Walks the app in the emulator and really changes the location: search by coordinates, the settings and places
+ * sheets, a change refused while Locational is not the mock location app, then (allowed) a change with its timed
+ * return, checked in what the phone's GPS reports, and a manual return. A screenshot of each step is kept.
+ */
+@RunWith(AndroidJUnit4::class)
+class AppUiTest {
+    @get:Rule(order = 0) val perms: GrantPermissionRule = GrantPermissionRule.grant(
+        Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.POST_NOTIFICATIONS)
+    @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
+
+    private val inst get() = InstrumentationRegistry.getInstrumentation()
+    private val pkg get() = inst.targetContext.packageName
+
+    private fun shell(cmd: String) = inst.uiAutomation.executeShellCommand(cmd).close()
+
+    private fun shot(name: String) {
+        rule.waitForIdle()
+        Thread.sleep(800)
+        val bmp = inst.uiAutomation.takeScreenshot() ?: return
+        val dir = File(inst.targetContext.getExternalFilesDir(null), "uitest").apply { mkdirs() }
+        File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun waitFor(text: String, timeout: Long = 15_000) = rule.waitUntil(timeout) {
+        rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    private fun tap(text: String) {
+        rule.waitUntil(10_000) { rule.onAllNodes(hasText(text) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodes(hasText(text) and hasClickAction()).onFirst().performClick()
+        rule.waitForIdle()
+    }
+
+    private fun gps() = inst.targetContext.getSystemService(LocationManager::class.java)
+        .getLastKnownLocation(LocationManager.GPS_PROVIDER)
+
+    @Test
+    fun walkThrough() {
+        shell("appops set $pkg android:mock_location deny")
+        waitFor("جاهز")
+        shot("01-start")
+
+        rule.onNodeWithTag("search").performTextInput("21.422487, 39.826206")
+        rule.onNodeWithTag("search").performImeAction()
+        rule.waitUntil(10_000) { rule.onAllNodes(hasTestTag("coordinates")).fetchSemanticsNodes().isNotEmpty() }
+        waitFor("21.422487")
+        Thread.sleep(2500) // map tiles and the place name
+        shot("02-place-chosen")
+
+        rule.onNodeWithTag("settings").performClick()
+        waitFor("طريقة العمل")
+        waitFor("غير مختار")
+        shot("03-settings")
+        tap("تم")
+
+        rule.onNodeWithTag("places").performClick()
+        waitFor("أماكن استُخدمت")
+        shot("04-places")
+        tap("تم")
+
+        // Not the mock location app yet: the change is refused with what to do.
+        rule.onNodeWithTag("start").performClick()
+        waitFor("تعذّر")
+        waitFor("اختيار تطبيق الموقع الوهمي")
+        shot("05-not-mock-app")
+
+        // Chosen as the mock location app: the change happens after 5 s and returns 5 s later.
+        shell("appops set $pkg android:mock_location allow")
+        rule.onNodeWithTag("start").performClick()
+        Thread.sleep(1000)
+        shot("06-waiting")
+        waitFor("الموقع مغيَّر", 20_000)
+        Thread.sleep(1500)
+        val changed = gps()
+        assertTrue("GPS: $changed", changed != null && kotlin.math.abs(changed.latitude - 21.422487) < 1e-4 &&
+            kotlin.math.abs(changed.longitude - 39.826206) < 1e-4 && changed.isMock)
+        waitFor("(مغيَّر)")
+        shot("07-changed")
+        waitFor("عاد الموقع الأصلي", 20_000)
+        Thread.sleep(2500)
+        shot("08-returned-on-time")
+        val back = gps()
+        assertTrue("GPS after return: $back", back == null || !back.isMock)
+
+        // Manual return while changed.
+        rule.onNodeWithTag("start").performClick()
+        waitFor("الموقع مغيَّر", 20_000)
+        rule.onNodeWithTag("return").performClick()
+        waitFor("عاد الموقع الأصلي", 10_000)
+        shot("09-returned-by-hand")
+
+        rule.onNodeWithTag("places").performClick()
+        waitFor("21.422487")
+        shot("10-places-used")
+        tap("تم")
+        assertEquals(Phase.Idle, Engine.state.value.phase)
+    }
+}

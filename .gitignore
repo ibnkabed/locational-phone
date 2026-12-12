@@ -6,3 +6,4 @@
 # ملف الاقتران سرّ: لا يُرفع أبدًا
 pairing.plist
 *.mobiledevicepairing
+/exports/
