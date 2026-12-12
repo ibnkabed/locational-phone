@@ -3,8 +3,6 @@ package io.github.ibnkabed.locational
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffColorFilter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -86,8 +84,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -134,6 +132,7 @@ private fun Main(store: PlaceStore, shared: MutableState<String?>) {
     val engine by Engine.state.collectAsState()
     val places by store.places.collectAsState()
     val prefs = remember { ctx.getSharedPreferences("settings", Context.MODE_PRIVATE) }
+    val focus = LocalFocusManager.current
 
     var selected by remember { mutableStateOf<Point?>(null) }
     var selectedName by remember { mutableStateOf("") }
@@ -279,7 +278,7 @@ private fun Main(store: PlaceStore, shared: MutableState<String?>) {
                         placeholder = { Text("ابحث عن مكان، أو الصق رابط خرائط، أو إحداثيات", maxLines = 1) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { scope.launch { open(query) } }),
+                        keyboardActions = KeyboardActions(onSearch = { focus.clearFocus(); scope.launch { open(query) } }),
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
                             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
@@ -358,7 +357,7 @@ private fun OsmMap(
         here?.let {
             Marker(m).apply {
                 position = GeoPoint(it.latitude, it.longitude)
-                icon = ContextCompat.getDrawable(ctx, android.R.drawable.presence_online)
+                icon = ContextCompat.getDrawable(ctx, R.drawable.dot_here)
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                 setInfoWindow(null)
                 m.overlays.add(this)
@@ -368,6 +367,7 @@ private fun OsmMap(
             Marker(m).apply {
                 position = GeoPoint(it.lat, it.lon)
                 title = selectedName.ifEmpty { "المكان المختار" }
+                icon = ContextCompat.getDrawable(ctx, R.drawable.pin_red)
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                 m.overlays.add(this)
             }
@@ -376,9 +376,7 @@ private fun OsmMap(
             Marker(m).apply {
                 position = GeoPoint(it.lat, it.lon)
                 title = "الموقع المغيَّر"
-                icon = ContextCompat.getDrawable(ctx, android.R.drawable.ic_menu_mylocation)?.mutate()?.apply {
-                    colorFilter = PorterDuffColorFilter(brandBlue.toArgb(), PorterDuff.Mode.SRC_IN)
-                }
+                icon = ContextCompat.getDrawable(ctx, R.drawable.dot_blue)
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                 m.overlays.add(this)
             }

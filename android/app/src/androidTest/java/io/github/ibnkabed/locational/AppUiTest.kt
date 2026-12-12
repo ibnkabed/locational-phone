@@ -69,7 +69,7 @@ class AppUiTest {
         rule.onNodeWithTag("search").performImeAction()
         rule.waitUntil(10_000) { rule.onAllNodes(hasTestTag("coordinates")).fetchSemanticsNodes().isNotEmpty() }
         waitFor("21.422487")
-        Thread.sleep(2500) // map tiles and the place name
+        Thread.sleep(5000) // map tiles and the place name
         shot("02-place-chosen")
 
         rule.onNodeWithTag("settings").performClick()
