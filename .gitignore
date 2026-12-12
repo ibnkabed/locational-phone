@@ -1,0 +1,8 @@
+# ما يولّده البناء أو ينزّله لا يدخل Git
+/artifact/
+/build/
+/Vendor/
+*.xcodeproj/
+# ملف الاقتران سرّ: لا يُرفع أبدًا
+pairing.plist
+*.mobiledevicepairing

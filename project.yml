@@ -1,0 +1,52 @@
+name: Locational
+options:
+  bundleIdPrefix: io.github.ibnkabed
+  deploymentTarget:
+    iOS: "17.4"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+targets:
+  Locational:
+    type: application
+    platform: iOS
+    sources:
+      - path: Locational
+    dependencies:
+      # idevice (github.com/jkcoxson/idevice) — downloaded by the build workflow, never kept in Git.
+      - framework: Vendor/IDevice.xcframework
+        embed: false
+      - sdk: Security.framework
+      - sdk: SystemConfiguration.framework
+      - sdk: libresolv.tbd
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.ibnkabed.locational
+        PRODUCT_NAME: Locational
+        INFOPLIST_FILE: Locational/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        TARGETED_DEVICE_FAMILY: "1"
+        OTHER_LDFLAGS: ["-lc++"]
+        DEAD_CODE_STRIPPING: YES
+  LocationalUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: LocationalUITests
+    dependencies:
+      - target: Locational
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.ibnkabed.locational.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Locational
+schemes:
+  Locational:
+    build:
+      targets:
+        Locational: all
+        LocationalUITests: [test]
+    test:
+      targets:
+        - LocationalUITests

@@ -1,0 +1,77 @@
+# Runs the app in the iOS simulator: the UI tests walk every screen and run a full change-and-return attempt
+# (with no phone behind the VPN it must fail cleanly, never crash), keeping a screenshot of each step.
+name: Simulator test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ui-test:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Fetch idevice
+        run: bash tools/fetch-idevice.sh && ls Vendor/IDevice.xcframework/*/
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Pick and boot an iPhone simulator
+        run: |
+          set -euo pipefail
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devs = [d for rt, ds in json.load(sys.stdin)["devices"].items() if "iOS" in rt for d in ds]
+          pro = [d for d in devs if "Pro Max" not in d["name"] and "Pro" in d["name"] and d["name"].startswith("iPhone")]
+          print((pro or [d for d in devs if d["name"].startswith("iPhone")])[-1]["udid"])')
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl status_bar "$udid" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          xcrun simctl location "$udid" set 24.7136,46.6753
+
+      - name: Build for testing
+        run: |
+          set -euo pipefail
+          xcodebuild build-for-testing \
+            -project Locational.xcodeproj -scheme Locational -configuration Debug \
+            -destination "id=$UDID" -derivedDataPath build \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= | tail -5
+
+      - name: Run the UI tests (recorded)
+        run: |
+          set +e
+          mkdir -p out
+          xcrun simctl privacy "$UDID" grant location-always io.github.ibnkabed.locational
+          xcrun simctl io "$UDID" recordVideo --codec=h264 --force out/simulator-test.mov &
+          rec=$!
+          sleep 2
+          xcodebuild test-without-building \
+            -project Locational.xcodeproj -scheme Locational \
+            -destination "id=$UDID" -derivedDataPath build \
+            -resultBundlePath out/results.xcresult > out/test.log 2>&1
+          code=$?
+          kill -INT "$rec"; wait "$rec"
+          echo "---- results"
+          grep -E "Test Case .*(passed|failed)|error:" out/test.log | sed 's/^.*Test Case/Test Case/' | head -80
+          xcrun xcresulttool export attachments --path out/results.xcresult --output-path out/screens || true
+          ls out/screens | head -80
+          exit $code
+
+      - name: Upload screenshots, video and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-test
+          path: |
+            out/screens
+            out/simulator-test.mov
+            out/test.log

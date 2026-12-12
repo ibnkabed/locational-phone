@@ -1,0 +1,57 @@
+# Builds the iPhone app unsigned (Sideloadly signs it). No pairing record is ever on GitHub:
+# tools/prepare-ipa.ps1 adds it to the downloaded IPA on the PC.
+name: Build IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-ipa:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Fetch idevice
+        run: bash tools/fetch-idevice.sh
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build for a physical iPhone without signing
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcodebuild -project Locational.xcodeproj -scheme Locational -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' build | tail -5
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          app_path="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -type d -name '*.app' -print -quit)"
+          test -n "$app_path"
+          rm -rf artifact && mkdir -p artifact/Payload
+          ditto "$app_path" "artifact/Payload/$(basename "$app_path")"
+          test ! -e "artifact/Payload/$(basename "$app_path")/pairing.plist"
+          cd artifact
+          /usr/bin/zip -qry Locational-unpaired.ipa Payload
+          shasum -a 256 Locational-unpaired.ipa > Locational-unpaired.ipa.sha256
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Locational
+          path: |
+            artifact/Locational-unpaired.ipa
+            artifact/Locational-unpaired.ipa.sha256
+          if-no-files-found: error
+          retention-days: 14
