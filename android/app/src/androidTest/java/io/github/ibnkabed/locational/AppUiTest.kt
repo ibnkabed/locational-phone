@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -56,6 +57,14 @@ class AppUiTest {
         rule.waitForIdle()
     }
 
+    /** The panel scrolls: bring the control into view, then press it. */
+    private fun press(tag: String) {
+        rule.waitForIdle()
+        Thread.sleep(500)
+        rule.onNodeWithTag(tag).performScrollTo().performClick()
+        rule.waitForIdle()
+    }
+
     private fun gps() = inst.targetContext.getSystemService(LocationManager::class.java)
         .getLastKnownLocation(LocationManager.GPS_PROVIDER)
 
@@ -78,20 +87,20 @@ class AppUiTest {
         shot("03-settings")
         tap("تم")
 
-        rule.onNodeWithTag("places").performClick()
+        press("places")
         waitFor("أماكن استُخدمت")
         shot("04-places")
         tap("تم")
 
         // Not the mock location app yet: the change is refused with what to do.
-        rule.onNodeWithTag("start").performClick()
+        press("start")
         waitFor("تعذّر")
         waitFor("اختيار تطبيق الموقع الوهمي")
         shot("05-not-mock-app")
 
         // Chosen as the mock location app: the change happens after 5 s and returns 5 s later.
         shell("appops set $pkg android:mock_location allow")
-        rule.onNodeWithTag("start").performClick()
+        press("start")
         Thread.sleep(1000)
         shot("06-waiting")
         waitFor("الموقع مغيَّر", 20_000)
@@ -108,13 +117,13 @@ class AppUiTest {
         assertTrue("GPS after return: $back", back == null || !back.isMock)
 
         // Manual return while changed.
-        rule.onNodeWithTag("start").performClick()
+        press("start")
         waitFor("الموقع مغيَّر", 20_000)
-        rule.onNodeWithTag("return").performClick()
+        press("return")
         waitFor("عاد الموقع الأصلي", 10_000)
         shot("09-returned-by-hand")
 
-        rule.onNodeWithTag("places").performClick()
+        press("places")
         waitFor("21.422487")
         shot("10-places-used")
         tap("تم")
