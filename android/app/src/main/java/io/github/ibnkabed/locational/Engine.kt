@@ -83,6 +83,7 @@ object Engine {
                 status = if (delaySeconds > 0) "يتغيّر الموقع بعد $delaySeconds ث" else "جارٍ تغيير الموقع…")
         }
         note("خطة: $name — بعد $delaySeconds ث" + (durationSeconds?.let { "، ثم الإرجاع بعد $it ث" } ?: "، بلا إرجاع تلقائي"))
+        if (!canMock()) { fail(NOT_MOCK_APP); return }
         LocationService.start(app)
 
         plan = scope.launch {
