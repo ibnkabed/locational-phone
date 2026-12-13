@@ -13,6 +13,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import org.osmdroid.config.Configuration
 
 class MainActivity : ComponentActivity() {
@@ -27,11 +29,17 @@ class MainActivity : ComponentActivity() {
             osmdroidTileCache = cacheDir.resolve("tiles")
         }
         Engine.init(this)
+        Pass.init(this)
         val store = App.places(this)
         Engine.places = store
         take(intent)
         enableEdgeToEdge()
         setContent { LocationalScreen(store, shared) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launch { Pass.renewIfDue() }
     }
 
     override fun onNewIntent(intent: Intent) {

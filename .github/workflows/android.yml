@@ -32,7 +32,7 @@ jobs:
       - name: Build the debug APK and the test APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon
+          ./gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest assembleStaging --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/Locational-debug.apk"
 
       - name: Enable KVM for the emulator
@@ -59,6 +59,22 @@ jobs:
             adb logcat -d -t 400 > ../logcat.txt || true
             mkdir -p ../screens && adb pull /sdcard/Android/data/io.github.ibnkabed.locational/files/uitest ../screens || true
             test ! -f ../failed
+            # The build users get (shrunk, pass required), debug-signed: it must open on the subscription screen,
+            # and a forged pass sent the way Locational Pro sends one must not open it.
+            adb uninstall io.github.ibnkabed.locational || true
+            adb install -r app/build/outputs/apk/staging/app-staging.apk
+            adb shell monkey -p io.github.ibnkabed.locational -c android.intent.category.LAUNCHER 1
+            sleep 8
+            adb shell am broadcast -f 32 -a io.github.ibnkabed.locational.PASS -n io.github.ibnkabed.locational/.PassReceiver --es pass eyJrIjoicGhvbmUifQ.AAAA
+            sleep 2
+            adb shell am force-stop io.github.ibnkabed.locational
+            adb shell monkey -p io.github.ibnkabed.locational -c android.intent.category.LAUNCHER 1
+            sleep 8
+            adb shell uiautomator dump /sdcard/staging.xml && adb pull /sdcard/staging.xml ../staging.xml
+            adb shell screencap -p /sdcard/staging.png && mkdir -p ../screens && adb pull /sdcard/staging.png ../screens/staging-locked.png || true
+            grep -q "Locational Pro" ../staging.xml
+            ! grep -q "ابحث عن مكان" ../staging.xml
+            adb shell pidof io.github.ibnkabed.locational
 
       - name: Upload the APK, screenshots and test report
         if: always()
@@ -69,4 +85,5 @@ jobs:
             ${{ runner.temp }}/Locational-debug.apk
             screens
             logcat.txt
+            staging.xml
             android/app/build/reports/androidTests

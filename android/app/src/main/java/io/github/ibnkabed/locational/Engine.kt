@@ -82,6 +82,7 @@ object Engine {
             it.copy(phase = Phase.Waiting(startAt), lastError = "",
                 status = if (delaySeconds > 0) "يتغيّر الموقع بعد $delaySeconds ث" else "جارٍ تغيير الموقع…")
         }
+        if (!Pass.check()) { fail(Pass.explain(Pass.state.value)); return }
         note("خطة: $name — بعد $delaySeconds ث" + (durationSeconds?.let { "، ثم الإرجاع بعد $it ث" } ?: "، بلا إرجاع تلقائي"))
         if (!canMock()) { fail(NOT_MOCK_APP); return }
         LocationService.start(app)
@@ -142,9 +143,15 @@ object Engine {
     private fun startResending(c: Point) {
         resend?.cancel()
         resend = scope.launch {
+            var tick = 0
             while (isActive) {
                 delay(1000)
                 if (!_state.value.isChanged) return@launch
+                if (++tick % 60 == 0) {
+                    // Once a minute: a pass that ends (or is refused) returns the real location.
+                    if (tick % 3600 == 0) scope.launch { Pass.renewIfDue() }
+                    if (!Pass.check()) { performReset("انتهى تصريح الاشتراك"); return@launch }
+                }
                 try { push(c) } catch (e: Exception) { note("إعادة الإرسال: ${e.message}", error = true) }
             }
         }

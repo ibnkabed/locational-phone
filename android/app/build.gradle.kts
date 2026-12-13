@@ -35,9 +35,22 @@ android {
         }
     }
     buildTypes {
+        // The pass (Pass.kt) is required in what users get; the debug build used by the emulator UI test runs without it.
+        debug {
+            buildConfigField("boolean", "REQUIRE_PASS", "false")
+        }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            buildConfigField("boolean", "REQUIRE_PASS", "true")
             signingConfig = signingConfigs.getByName("release")
+        }
+        // The release build as users get it (shrunk and obfuscated, pass required), signed with the debug key so the
+        // emulator check in android.yml can install it: it must open and show the subscription screen.
+        create("staging") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
         }
     }
 
@@ -63,6 +76,9 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     // OpenStreetMap map with no key and no Google services.
     implementation("org.osmdroid:osmdroid-android:6.1.20")
+    // Ed25519 check of the subscription pass (Android 12 has no Ed25519 of its own).
+    implementation("org.bouncycastle:bcprov-jdk18on:1.79")
+    testImplementation("junit:junit:4.13.2")
 
     // UI tests in the emulator (.github/workflows/android.yml)
     androidTestImplementation(composeBom)

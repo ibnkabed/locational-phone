@@ -7,10 +7,14 @@ struct LocationalApp: App {
     @StateObject private var engine = Engine()
     @StateObject private var places = PlaceStore()
     @StateObject private var watcher = LocationWatcher()
+    @StateObject private var pass = Pass.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            Group {
+                if pass.ok { ContentView() } else { LockedView() }
+            }
                 .environmentObject(engine)
                 .environmentObject(places)
                 .environmentObject(watcher)
@@ -21,6 +25,9 @@ struct LocationalApp: App {
                     engine.places = places
                     AppDelegate.engine = engine
                     watcher.start()
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { Task { await pass.renewIfDue() } }
                 }
         }
     }

@@ -128,6 +128,12 @@ final class Engine: ObservableObject {
         plan?.cancel()
         resend?.cancel()
         lastError = ""
+        guard Pass.shared.check() else {
+            status = "تعذّر"
+            lastError = Pass.shared.explanation
+            note(lastError, error: true)
+            return
+        }
         watcher?.keepAlive(true)
         places?.markUsed(c, name: name)
         let startAt = Date().addingTimeInterval(TimeInterval(max(0, delay)))
@@ -252,9 +258,20 @@ final class Engine: ObservableObject {
     private func startResending(_ c: CLLocationCoordinate2D) {
         resend?.cancel()
         resend = Task { [weak self] in
+            var tick = 0
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 4_000_000_000)
                 guard let self, !Task.isCancelled, self.isChanged else { return }
+                tick += 1
+                if tick % 15 == 0 {
+                    // About once a minute: a pass that ends (or is refused) returns the real location.
+                    if tick % 900 == 0 { Task { await Pass.shared.renewIfDue() } }
+                    if !Pass.shared.check() {
+                        self.plan?.cancel()
+                        await self.performReset(reason: "انتهى تصريح الاشتراك")
+                        return
+                    }
+                }
                 let ip = Settings.deviceIP
                 do { try await self.worker.run { try $0.set(ip: ip, c) } }
                 catch { self.note("إعادة الإرسال: \(error.localizedDescription)", error: true) }

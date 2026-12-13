@@ -1,5 +1,5 @@
-# Builds the iPhone app unsigned (Sideloadly signs it). No pairing record is ever on GitHub:
-# tools/prepare-ipa.ps1 adds it to the downloaded IPA on the PC.
+# Builds the iPhone app unsigned (Locational Pro signs it on the user's PC). No pairing record and no subscription pass
+# is ever on GitHub: Locational Pro adds both to the IPA on the PC.
 name: Build IPA
 
 on:
@@ -17,6 +17,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
+
+      - name: Check the subscription pass rules
+        run: |
+          set -euo pipefail
+          swiftc -O Locational/PassCheck.swift tools/passcheck/main.swift -o "$RUNNER_TEMP/passcheck"
+          "$RUNNER_TEMP/passcheck"
 
       - name: Fetch idevice
         run: bash tools/fetch-idevice.sh
@@ -43,6 +49,7 @@ jobs:
           rm -rf artifact && mkdir -p artifact/Payload
           ditto "$app_path" "artifact/Payload/$(basename "$app_path")"
           test ! -e "artifact/Payload/$(basename "$app_path")/pairing.plist"
+          test ! -e "artifact/Payload/$(basename "$app_path")/pass.txt"
           cd artifact
           /usr/bin/zip -qry Locational-unpaired.ipa Payload
           shasum -a 256 Locational-unpaired.ipa > Locational-unpaired.ipa.sha256

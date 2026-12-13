@@ -119,7 +119,8 @@ private data class Move(val point: Point, val seq: Int)
 fun LocationalScreen(store: PlaceStore, shared: MutableState<String?>) {
     MaterialTheme(colorScheme = lightColorScheme(primary = brandBlue)) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            Main(store, shared)
+            val pass by Pass.state.collectAsState()
+            if (pass.ok) Main(store, shared) else Locked(pass)
         }
     }
 }
@@ -574,6 +575,25 @@ private fun PlaceItem(p: Place, store: PlaceStore, onPick: (Place) -> Unit, onRe
         if (p.favorite && !p.pinned) IconButton({ store.pin(p) }) { Icon(Icons.Outlined.PushPin, "تثبيت", tint = brandBlue) }
         IconButton(onRename) { Icon(Icons.Filled.Edit, "تسمية", tint = Color(0xFFFF9500)) }
         IconButton({ store.delete(p) }) { Icon(Icons.Filled.Delete, "حذف", tint = Color.Red) }
+    }
+}
+
+/** Shown instead of the app while it holds no valid subscription pass. */
+@Composable
+private fun Locked(pass: PassState) {
+    val scope = rememberCoroutineScope()
+    var checking by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().background(grouped).statusBarsPadding().padding(28.dp).testTag("locked"),
+        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(Icons.Filled.LocationOn, null, tint = brandBlue, modifier = Modifier.size(56.dp))
+        Spacer(Modifier.size(12.dp))
+        Text("Locational Pro", fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
+        Spacer(Modifier.size(8.dp))
+        Text(Pass.explain(pass), fontSize = 15.sp, color = secondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Spacer(Modifier.size(20.dp))
+        Button({ checking = true; scope.launch { Pass.renewIfDue(); checking = false } }, enabled = !checking) {
+            Text(if (checking) "جارٍ التحقق…" else "تحقّق الآن")
+        }
     }
 }
 
