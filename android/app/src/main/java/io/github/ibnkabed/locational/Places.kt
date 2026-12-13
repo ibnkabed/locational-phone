@@ -49,7 +49,7 @@ class PlaceStore(context: Context) {
         if (i >= 0) {
             val p = list[i]
             list[i] = p.copy(used = System.currentTimeMillis(),
-                name = if (p.name.isEmpty() || p.name.startsWith("نقطة ")) name else p.name)
+                name = if (p.name.isEmpty() || p.name.startsWith("Point ")) name else p.name)
         } else list += Place(name = name, lat = c.lat, lon = c.lon, used = System.currentTimeMillis())
     }
 
@@ -142,14 +142,14 @@ object MapLinks {
 
     suspend fun resolve(link: String): Pair<Point, String> = withContext(Dispatchers.IO) {
         val text = link.trim()
-        if (!isLink(text)) throw IllegalArgumentException("ليس رابط خرائط")
+        if (!isLink(text)) throw IllegalArgumentException("Not a map link")
         coordinates(text)?.let { return@withContext it to name(text) }
         val conn = URL(text).openConnection() as HttpURLConnection
         conn.instanceFollowRedirects = true
         conn.connectTimeout = 12_000; conn.readTimeout = 12_000
         conn.setRequestProperty("User-Agent",
             "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Mobile Safari/537.36")
-        conn.setRequestProperty("Accept-Language", "ar")
+        conn.setRequestProperty("Accept-Language", "en")
         val page = conn.inputStream.use { s ->
             val buf = java.io.ByteArrayOutputStream()
             val chunk = ByteArray(16_384)
@@ -157,7 +157,7 @@ object MapLinks {
             buf.toString("UTF-8")
         }
         val final = conn.url.toString()
-        val c = coordinates(final) ?: coordinates(page) ?: throw IllegalStateException("لم أجد إحداثيات المكان في الرابط")
+        val c = coordinates(final) ?: coordinates(page) ?: throw IllegalStateException("No coordinates found in the link")
         c to name(final)
     }
 }
@@ -172,7 +172,7 @@ object Search {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 12_000; conn.readTimeout = 12_000
         conn.setRequestProperty("User-Agent", UA)
-        conn.setRequestProperty("Accept-Language", "ar")
+        conn.setRequestProperty("Accept-Language", "en")
         return conn.inputStream.use { String(it.readBytes()) }
     }
 

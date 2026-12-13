@@ -18,8 +18,8 @@ struct LocationalApp: App {
                 .environmentObject(engine)
                 .environmentObject(places)
                 .environmentObject(watcher)
-                .environment(\.layoutDirection, .rightToLeft)
-                .environment(\.locale, Locale(identifier: "ar"))
+                .environment(\.layoutDirection, .leftToRight)
+                .environment(\.locale, Locale(identifier: "en_US"))
                 .onAppear {
                     engine.watcher = watcher
                     engine.places = places

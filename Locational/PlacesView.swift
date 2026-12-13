@@ -16,33 +16,33 @@ struct PlacesView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("المفضلة") {
+                Section("Favorites") {
                     if places.favorites.isEmpty {
-                        Text("لا مفضلة بعد: اضغط النجمة بجانب المكان المختار.").foregroundStyle(.secondary)
+                        Text("No favorites yet: tap the star beside the chosen place.").foregroundStyle(.secondary)
                     }
                     ForEach(places.favorites) { place in row(place) }
                 }
-                Section("أماكن استُخدمت") {
+                Section("Recent places") {
                     if places.recents.isEmpty {
-                        Text("كل مكان يُستخدم يُحفظ هنا.").foregroundStyle(.secondary)
+                        Text("Every place you use is saved here.").foregroundStyle(.secondary)
                     }
                     ForEach(places.recents) { place in row(place) }
                 }
             }
-            .navigationTitle("الأماكن")
+            .navigationTitle("Places")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("تم") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
-            .alert("اسم المكان", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-                TextField("الاسم", text: $newName)
-                Button("حفظ") {
+            .alert("Place name", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+                TextField("Name", text: $newName)
+                Button("Save") {
                     if let p = renaming, !newName.trimmingCharacters(in: .whitespaces).isEmpty {
                         places.rename(p, to: newName.trimmingCharacters(in: .whitespaces))
                     }
                     renaming = nil
                 }
-                Button("إلغاء", role: .cancel) { renaming = nil }
+                Button("Cancel", role: .cancel) { renaming = nil }
             }
         }
     }
@@ -60,13 +60,13 @@ struct PlacesView: View {
             }
         }
         .swipeActions(edge: .trailing) {
-            Button(role: .destructive) { places.delete(place) } label: { Label("حذف", systemImage: "trash") }
+            Button(role: .destructive) { places.delete(place) } label: { Label("Delete", systemImage: "trash") }
         }
         .swipeActions(edge: .leading) {
             if place.favorite && !place.pinned {
-                Button { places.pin(place) } label: { Label("تثبيت", systemImage: "pin") }.tint(brandBlue)
+                Button { places.pin(place) } label: { Label("Pin", systemImage: "pin") }.tint(brandBlue)
             }
-            Button { newName = place.name; renaming = place } label: { Label("تسمية", systemImage: "pencil") }.tint(.orange)
+            Button { newName = place.name; renaming = place } label: { Label("Rename", systemImage: "pencil") }.tint(.orange)
         }
     }
 }

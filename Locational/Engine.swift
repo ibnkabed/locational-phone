@@ -27,7 +27,7 @@ final class LinkWorker: @unchecked Sendable {
     func tunnel(ip: String) throws -> DeviceSession {
         if let session { return session }
         guard let pairing = PairingStore.prepare() else {
-            throw LinkError(step: "ملف الاقتران غير موجود", detail: "استورده من الإعدادات", code: -17)
+            throw LinkError(step: "The pairing file is missing", detail: "import it in Settings", code: -17)
         }
         let s = try DeviceSession.open(ip: ip, pairingPath: pairing.path)
         session = s
@@ -68,7 +68,7 @@ final class LinkWorker: @unchecked Sendable {
             do { try s.clearLocation() } catch { problems.append(error.localizedDescription) }
             do {
                 if let pid = try s.locationdPid() { try s.kill(pid: pid) }
-                else { problems.append("لم يُعثر على locationd") }
+                else { problems.append("locationd was not found") }
             } catch { problems.append(error.localizedDescription) }
         } catch {
             problems.append(error.localizedDescription)
@@ -96,12 +96,12 @@ final class Engine: ObservableObject {
         case idle
         case waiting(until: Date)                 // the change starts at `until`
         case changing
-        case changed(returnAt: Date?)             // nil: stays until «إرجاع الموقع الأصلي»
+        case changed(returnAt: Date?)             // nil: stays until «Return the real location»
         case returning
     }
 
     @Published private(set) var phase: Phase = .idle
-    @Published private(set) var status = "جاهز"
+    @Published private(set) var status = "Ready"
     @Published private(set) var lastError = ""
     @Published private(set) var simulatedPoint: CLLocationCoordinate2D?
     @Published private(set) var simulatedName = ""
@@ -129,7 +129,7 @@ final class Engine: ObservableObject {
         resend?.cancel()
         lastError = ""
         guard Pass.shared.check() else {
-            status = "تعذّر"
+            status = "Failed"
             lastError = Pass.shared.explanation
             note(lastError, error: true)
             return
@@ -138,8 +138,8 @@ final class Engine: ObservableObject {
         places?.markUsed(c, name: name)
         let startAt = Date().addingTimeInterval(TimeInterval(max(0, delay)))
         phase = .waiting(until: startAt)
-        status = delay > 0 ? "يتغيّر الموقع بعد \(delay) ث" : "جارٍ تغيير الموقع…"
-        note("خطة: \(name) — بعد \(delay) ث" + (duration.map { "، ثم الإرجاع بعد \($0) ث" } ?? "، بلا إرجاع تلقائي"))
+        status = delay > 0 ? "The location changes in \(delay) s" : "Changing the location…"
+        note("Plan: \(name) — in \(delay) s" + (duration.map { ", then back after \($0) s" } ?? ", no automatic return"))
 
         plan = Task { [weak self] in
             guard let self else { return }
@@ -153,7 +153,7 @@ final class Engine: ObservableObject {
             if Task.isCancelled { return }
 
             self.phase = .changing
-            self.status = "جارٍ تغيير الموقع…"
+            self.status = "Changing the location…"
             do {
                 let ip = Settings.deviceIP
                 try await self.worker.run { try $0.set(ip: ip, c) }
@@ -165,23 +165,23 @@ final class Engine: ObservableObject {
             self.simulatedName = name
             let returnAt = duration.map { Date().addingTimeInterval(TimeInterval(max(1, $0))) }
             self.phase = .changed(returnAt: returnAt)
-            self.status = "الموقع مغيَّر إلى \(name)"
-            self.note("تغيّر الموقع إلى \(name) (\(Self.format(c)))")
+            self.status = "Location changed to \(name)"
+            self.note("Location changed to \(name) (\(Self.format(c)))")
             self.startResending(c)
 
             guard let returnAt else { return }
             let left = returnAt.timeIntervalSinceNow
             if left > 0 { try? await Task.sleep(nanoseconds: UInt64(left * 1_000_000_000)) }
             if Task.isCancelled { return }
-            await self.performReset(reason: "انتهى وقت التغيير")
+            await self.performReset(reason: "the change time ended")
         }
     }
 
-    /// «إرجاع الموقع الأصلي»: cancels any plan and returns the real location at once.
+    /// «Return the real location»: cancels any plan and returns the real location at once.
     func returnNow() {
         plan?.cancel()
         plan = Task { [weak self] in
-            await self?.performReset(reason: "إرجاع يدوي")
+            await self?.performReset(reason: "returned by hand")
         }
     }
 
@@ -189,14 +189,14 @@ final class Engine: ObservableObject {
     func test() {
         guard !isPending else { return }
         Task {
-            status = "فحص الاتصال…"
+            status = "Checking the connection…"
             lastError = ""
             do {
                 try await prepare()
                 let ip = Settings.deviceIP
                 let pid = try await worker.run { try $0.instruments(ip: ip).locationdPid() }
-                note("الاتصال سليم" + (pid.map { "، locationd رقم \($0)" } ?? ""))
-                status = "الاتصال سليم"
+                note("The connection works" + (pid.map { ", locationd pid \($0)" } ?? ""))
+                status = "The connection works"
                 if !isPending { try await worker.run { $0.close() } }
             } catch {
                 fail(error, keepPhase: true)
@@ -219,15 +219,15 @@ final class Engine: ObservableObject {
         do {
             _ = try await worker.run { try $0.instruments(ip: ip) }
         } catch let error as LinkError where error.serviceMissing {
-            note("خدمة المطوّر غير مركّبة؛ يُركَّب قرص المطوّر (\(DiskImageMethod.current.rawValue))")
+            note("The developer service is not mounted; mounting the developer disk image (\(DiskImageMethod.current.rawValue))")
             if !DiskImageStore.ready {
                 try await DiskImageStore.download { [weak self] text in
                     Task { @MainActor in self?.status = text }
                 }
             }
-            status = "تركيب قرص المطوّر…"
+            status = "Mounting the developer disk image…"
             try await worker.run { try $0.mountDiskImage(ip: ip) }
-            diskImageNote = "رُكّب قرص المطوّر \(Date().formatted(date: .omitted, time: .shortened))"
+            diskImageNote = "Developer disk image mounted \(Date().formatted(date: .omitted, time: .shortened))"
             note(diskImageNote)
             _ = try await worker.run { try $0.instruments(ip: ip) }
         }
@@ -236,20 +236,20 @@ final class Engine: ObservableObject {
     private func performReset(reason: String) async {
         resend?.cancel()
         phase = .returning
-        status = "جارٍ إرجاع الموقع الأصلي…"
+        status = "Returning the real location…"
         let ip = Settings.deviceIP
-        let problems = (try? await worker.run { $0.reset(ip: ip) }) ?? ["تعذّر الوصول إلى الجوال"]
+        let problems = (try? await worker.run { $0.reset(ip: ip) }) ?? ["The phone could not be reached"]
         simulatedPoint = nil
         simulatedName = ""
         phase = .idle
         watcher?.keepAlive(false)
         if problems.isEmpty {
-            status = "عاد الموقع الأصلي"
+            status = "The real location is back"
             lastError = ""
-            note("عاد الموقع الأصلي (\(reason))")
+            note("The real location is back (\(reason))")
         } else {
-            status = "عاد الموقع، مع تنبيه"
-            lastError = "تعذّر جزء من الإرجاع: " + problems.joined(separator: "؛ ")
+            status = "The location is back, with a warning"
+            lastError = "Part of the return failed: " + problems.joined(separator: "; ")
             note(lastError, error: true)
         }
     }
@@ -268,13 +268,13 @@ final class Engine: ObservableObject {
                     if tick % 900 == 0 { Task { await Pass.shared.renewIfDue() } }
                     if !Pass.shared.check() {
                         self.plan?.cancel()
-                        await self.performReset(reason: "انتهى تصريح الاشتراك")
+                        await self.performReset(reason: "the subscription pass ended")
                         return
                     }
                 }
                 let ip = Settings.deviceIP
                 do { try await self.worker.run { try $0.set(ip: ip, c) } }
-                catch { self.note("إعادة الإرسال: \(error.localizedDescription)", error: true) }
+                catch { self.note("Resend: \(error.localizedDescription)", error: true) }
             }
         }
     }
@@ -282,7 +282,7 @@ final class Engine: ObservableObject {
     private func fail(_ error: Error, keepPhase: Bool = false) {
         let text = Self.explain(error)
         lastError = text
-        status = "تعذّر"
+        status = "Failed"
         note(text, error: true)
         if !keepPhase {
             resend?.cancel()
@@ -308,17 +308,17 @@ final class Engine: ObservableObject {
         let lower = text.lowercased()
         if let e = error as? LinkError, e.code == -17 { return text }
         if lower.contains("connection refused") || lower.contains("timed out") || lower.contains("network is unreachable")
-            || lower.contains("no route") || lower.contains("تجهيز الاتصال") || lower.contains("cannot connect") {
-            return text + "\nشغّل LocalDevVPN (Connect) وتأكّد أن الواي فاي يعمل، ثم أعد المحاولة."
+            || lower.contains("no route") || lower.contains("preparing the connection") || lower.contains("cannot connect") {
+            return text + "\nTurn on LocalDevVPN (Connect), make sure Wi-Fi is on, then try again."
         }
         if lower.contains("passwordprotected") || lower.contains("password") {
-            return text + "\nافتح قفل الجوال ثم أعد المحاولة."
+            return text + "\nUnlock the phone, then try again."
         }
         if lower.contains("invalidhostid") || lower.contains("pairing") || lower.contains("ssl") || lower.contains("tls") {
-            return text + "\nملف الاقتران لم يعد صالحًا (تغيّر رمز القفل أو أُلغي الوثوق): أعد تجهيزه من الحاسوب."
+            return text + "\nThe pairing is no longer valid (the passcode changed or Trust was removed): install the app again from Locational Pro."
         }
         if lower.contains("developer mode") || lower.contains("developermode") {
-            return text + "\nفعّل وضع المطوّر: الإعدادات ← الخصوصية والأمن ← وضع المطوّر."
+            return text + "\nTurn on Developer Mode: Settings → Privacy & Security → Developer Mode."
         }
         return text
     }

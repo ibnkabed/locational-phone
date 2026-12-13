@@ -18,26 +18,26 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("١. شغّل LocalDevVPN واضغط Connect (لا يمرّ عبره إنترنت).\n٢. افتح Locational، اختر المكان والمؤقّت، واضغط «ابدأ تغيير الموقع».\n٣. «إرجاع الموقع الأصلي» يعيد الموقع الحقيقي فورًا.")
+                    Text("1. Open LocalDevVPN and press Connect (no internet traffic goes through it).\n2. Open Locational, choose the place and the timer, and press «Change the location».\n3. «Return the real location» brings the real location back at once.")
                         .font(.footnote)
-                    Button("فتح LocalDevVPN في App Store") { openURL(localDevVPN) }
-                } header: { Text("طريقة العمل") }
+                    Button("Open LocalDevVPN in the App Store") { openURL(localDevVPN) }
+                } header: { Text("How it works") }
 
                 Section {
                     HStack {
-                        Text("ملف الاقتران")
+                        Text("Pairing file")
                         Spacer()
-                        Text(pairingReady ? "موجود" : "غير موجود").foregroundStyle(pairingReady ? Color.green : Color.red)
+                        Text(pairingReady ? "Present" : "Missing").foregroundStyle(pairingReady ? Color.green : Color.red)
                     }
-                    Button(pairingReady ? "استبدال ملف الاقتران" : "استيراد ملف الاقتران") { importing = true }
+                    Button(pairingReady ? "Replace the pairing file" : "Import a pairing file") { importing = true }
                     if !importError.isEmpty { Text(importError).font(.footnote).foregroundStyle(.red) }
-                    Text("يُجهَّز من الحاسوب داخل التطبيق نفسه. إن تغيّر رمز قفل الجوال أو أُلغي «الوثوق» فأعد تجهيزه.")
+                    Text("Locational Pro puts it inside the app when it installs it. If the phone’s passcode changes or Trust is removed, install the app again from Locational Pro.")
                         .font(.footnote).foregroundStyle(.secondary)
-                } header: { Text("الاقتران") }
+                } header: { Text("Pairing") }
 
                 Section {
                     HStack {
-                        Text("عنوان الجوال")
+                        Text("Phone address")
                         Spacer()
                         TextField(Settings.defaultIP, text: $ip)
                             .multilineTextAlignment(.leading)
@@ -47,48 +47,48 @@ struct SettingsView: View {
                             .onSubmit { Settings.deviceIP = ip }
                     }
                     if ip != Settings.defaultIP {
-                        Button("إعادة \(Settings.defaultIP)") { ip = Settings.defaultIP; Settings.deviceIP = ip }
+                        Button("Reset to \(Settings.defaultIP)") { ip = Settings.defaultIP; Settings.deviceIP = ip }
                     }
-                } header: { Text("الاتصال") } footer: { Text("10.7.0.1 هو هذا الجوال نفسه عبر LocalDevVPN.") }
+                } header: { Text("Connection") } footer: { Text("10.7.0.1 is this phone itself, through LocalDevVPN.") }
 
                 Section {
                     HStack {
-                        Text("ملفات قرص المطوّر")
+                        Text("Developer disk image files")
                         Spacer()
-                        Text(diskReady ? "منزّلة" : "تُنزَّل عند الحاجة").foregroundStyle(.secondary)
+                        Text(diskReady ? "Downloaded" : "Downloaded when needed").foregroundStyle(.secondary)
                     }
                     if !engine.diskImageNote.isEmpty { Text(engine.diskImageNote).font(.footnote) }
-                    Button("فحص الاتصال (يركّب قرص المطوّر إن لزم)") {
+                    Button("Check the connection (mounts the developer disk image if needed)") {
                         Settings.deviceIP = ip
                         engine.test()
                     }
                     .disabled(engine.isPending)
                     Text(engine.status).font(.footnote).foregroundStyle(.secondary)
                     if !engine.lastError.isEmpty { Text(engine.lastError).font(.footnote).foregroundStyle(.red) }
-                } header: { Text("الفحص") } footer: {
-                    Text("بعد كل إعادة تشغيل للجوال يُركَّب قرص المطوّر مرة واحدة تلقائيًا (يحتاج إنترنت).")
+                } header: { Text("Check") } footer: {
+                    Text("After each restart of the phone, the developer disk image is mounted once by itself (needs the internet).")
                 }
 
                 Section {
-                    if engine.log.isEmpty { Text("لا شيء بعد").foregroundStyle(.secondary) }
+                    if engine.log.isEmpty { Text("Nothing yet").foregroundStyle(.secondary) }
                     ForEach(engine.log) { line in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(line.time.formatted(date: .omitted, time: .standard)).font(.caption2).foregroundStyle(.secondary)
                             Text(line.text).font(.footnote).foregroundStyle(line.isError ? Color.red : Color.primary)
                         }
                     }
-                } header: { Text("السجل") }
+                } header: { Text("Log") }
 
                 Section {
                     Text("Locational \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle("الإعدادات")
+            .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("تم") { Settings.deviceIP = ip; dismiss() }
+                    Button("Done") { Settings.deviceIP = ip; dismiss() }
                 }
             }
             .fileImporter(isPresented: $importing, allowedContentTypes: PairingStore.contentTypes) { result in

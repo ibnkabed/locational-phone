@@ -139,10 +139,10 @@ object Pass {
     }
 
     fun explain(s: PassState): String = when (s.reason) {
-        "sub_inactive" -> "انتهى اشتراك Locational Pro، فتوقّف Locational. جدّد الاشتراك ثم ثبّته من جديد من Locational Pro."
-        "key_invalid", "key_other_machine", "license_needed" -> "مفتاح اشتراك Locational Pro غير صالح. ثبّت التطبيق من Locational Pro باشتراك فعّال."
-        "region" -> "Locational غير متاح في منطقتك."
-        else -> "Locational يعمل مع اشتراك Locational Pro. صِل الجوال بالإنترنت ليتجدد التصريح، أو ثبّته من Locational Pro على الكمبيوتر."
+        "sub_inactive" -> "Your Locational Pro subscription has ended, so Locational has stopped. Renew it, then install the app again from Locational Pro."
+        "key_invalid", "key_other_machine", "license_needed" -> "This Locational Pro license is not valid. Install the app from Locational Pro with an active subscription."
+        "region" -> "Locational is not available in your region."
+        else -> "Locational works with a Locational Pro subscription. Connect the phone to the internet to renew its pass, or install it from Locational Pro on your PC."
     }
 }
 

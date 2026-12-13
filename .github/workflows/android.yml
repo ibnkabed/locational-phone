@@ -73,7 +73,7 @@ jobs:
             adb shell uiautomator dump /sdcard/staging.xml && adb pull /sdcard/staging.xml ../staging.xml
             adb shell screencap -p /sdcard/staging.png && mkdir -p ../screens && adb pull /sdcard/staging.png ../screens/staging-locked.png || true
             grep -q "Locational Pro" ../staging.xml
-            ! grep -q "ابحث عن مكان" ../staging.xml
+            ! grep -q "Search a place" ../staging.xml
             adb shell pidof io.github.ibnkabed.locational
 
       - name: Upload the APK, screenshots and test report

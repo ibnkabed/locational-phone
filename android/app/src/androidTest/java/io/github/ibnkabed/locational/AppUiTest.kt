@@ -71,7 +71,7 @@ class AppUiTest {
     @Test
     fun walkThrough() {
         shell("appops set $pkg android:mock_location deny")
-        waitFor("جاهز")
+        waitFor("Ready")
         shot("01-start")
 
         rule.onNodeWithTag("search").performTextInput("21.422487, 39.826206")
@@ -82,20 +82,20 @@ class AppUiTest {
         shot("02-place-chosen")
 
         rule.onNodeWithTag("settings").performClick()
-        waitFor("طريقة العمل")
-        waitFor("غير مختار")
+        waitFor("How it works")
+        waitFor("Not selected")
         shot("03-settings")
-        tap("تم")
+        tap("Done")
 
         press("places")
-        waitFor("أماكن استُخدمت")
+        waitFor("Recent places")
         shot("04-places")
-        tap("تم")
+        tap("Done")
 
         // Not the mock location app yet: the change is refused with what to do.
         press("start")
-        waitFor("تعذّر")
-        waitFor("اختيار تطبيق الموقع الوهمي")
+        waitFor("Failed")
+        waitFor("Select mock location app")
         shot("05-not-mock-app")
 
         // Chosen as the mock location app: the change happens after 5 s and returns 5 s later.
@@ -103,14 +103,14 @@ class AppUiTest {
         press("start")
         Thread.sleep(1000)
         shot("06-waiting")
-        waitFor("الموقع مغيَّر", 20_000)
+        waitFor("Location changed", 20_000)
         Thread.sleep(1500)
         val changed = gps()
         assertTrue("GPS: $changed", changed != null && kotlin.math.abs(changed.latitude - 21.422487) < 1e-4 &&
             kotlin.math.abs(changed.longitude - 39.826206) < 1e-4 && changed.isMock)
-        waitFor("(مغيَّر)")
+        waitFor("(changed)")
         shot("07-changed")
-        waitFor("عاد الموقع الأصلي", 20_000)
+        waitFor("The real location is back", 20_000)
         Thread.sleep(2500)
         shot("08-returned-on-time")
         val back = gps()
@@ -118,15 +118,15 @@ class AppUiTest {
 
         // Manual return while changed.
         press("start")
-        waitFor("الموقع مغيَّر", 20_000)
+        waitFor("Location changed", 20_000)
         press("return")
-        waitFor("عاد الموقع الأصلي", 10_000)
+        waitFor("The real location is back", 10_000)
         shot("09-returned-by-hand")
 
         press("places")
         waitFor("21.422487")
         shot("10-places-used")
-        tap("تم")
+        tap("Done")
         assertEquals(Phase.Idle, Engine.state.value.phase)
     }
 }

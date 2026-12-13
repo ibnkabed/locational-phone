@@ -38,7 +38,7 @@ enum PairingStore {
         let data = try Data(contentsOf: source)
         guard let plist = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
               plist["HostCertificate"] != nil, plist["HostPrivateKey"] != nil else {
-            throw LinkError(step: "الملف ليس ملف اقتران", detail: "ينقصه HostCertificate أو HostPrivateKey", code: -1)
+            throw LinkError(step: "This is not a pairing file", detail: "HostCertificate or HostPrivateKey is missing", code: -1)
         }
         try data.write(to: url, options: .atomic)
         protect()
@@ -82,11 +82,11 @@ enum DiskImageStore {
         for (index, file) in files.enumerated() {
             let target = directory.appendingPathComponent(file.name)
             if FileManager.default.fileExists(atPath: target.path) { continue }
-            progress("تنزيل ملفات قرص المطوّر \(index + 1) من \(files.count)…")
+            progress("Downloading the developer disk image files \(index + 1) of \(files.count)…")
             guard let url = URL(string: base + file.folder + "/" + file.name) else { continue }
             let (temp, response) = try await URLSession.shared.download(from: url)
             guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-                throw LinkError(step: "تعذّر تنزيل \(file.name)", detail: "HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)", code: -1)
+                throw LinkError(step: "Could not download \(file.name)", detail: "HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)", code: -1)
             }
             try? FileManager.default.removeItem(at: target)
             try FileManager.default.moveItem(at: temp, to: target)

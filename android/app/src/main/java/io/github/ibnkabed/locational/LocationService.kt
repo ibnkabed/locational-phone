@@ -32,17 +32,17 @@ class LocationService : Service() {
             return START_NOT_STICKY
         }
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "تغيير الموقع", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Location change", NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val back = PendingIntent.getService(this, 1, Intent(this, LocationService::class.java).setAction(ACTION_RETURN),
             PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setContentTitle("Locational")
-            .setContentText("تغيير الموقع قيد التنفيذ")
+            .setContentText("Location change in progress")
             .setContentIntent(open)
             .setOngoing(true)
-            .addAction(Notification.Action.Builder(null, "إرجاع الموقع الأصلي", back).build())
+            .addAction(Notification.Action.Builder(null, "Return the real location", back).build())
             .build()
         try {
             startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)

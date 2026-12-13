@@ -50,7 +50,7 @@ final class PlaceStore: ObservableObject {
     func markUsed(_ c: CLLocationCoordinate2D, name: String) {
         if let i = places.firstIndex(where: { $0.distance(to: c) <= 50 }) {
             places[i].used = Date()
-            if places[i].name.isEmpty || places[i].name.hasPrefix("نقطة ") { places[i].name = name }
+            if places[i].name.isEmpty || places[i].name.hasPrefix("Point ") { places[i].name = name }
         } else {
             places.append(Place(name: name, lat: c.latitude, lon: c.longitude, used: Date()))
         }
@@ -141,19 +141,19 @@ enum MapLinks {
     static func resolve(_ link: String) async throws -> (CLLocationCoordinate2D, String) {
         let text = link.trimmingCharacters(in: .whitespacesAndNewlines)
         guard isLink(text), let url = URL(string: text) else {
-            throw LinkError(step: "ليس رابط خرائط", detail: "", code: -1)
+            throw LinkError(step: "Not a map link", detail: "", code: -1)
         }
         if let c = coordinates(in: text) { return (c, name(in: url)) }
         var request = URLRequest(url: url, timeoutInterval: 12)
         request.setValue("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36",
                          forHTTPHeaderField: "User-Agent")
-        request.setValue("ar", forHTTPHeaderField: "Accept-Language")
+        request.setValue("en", forHTTPHeaderField: "Accept-Language")
         let (data, response) = try await URLSession.shared.data(for: request)
         let final = response.url ?? url
         let page = String(decoding: data.prefix(600_000), as: UTF8.self)
         if let c = coordinates(in: final.absoluteString) ?? coordinates(in: page) {
             return (c, name(in: final))
         }
-        throw LinkError(step: "لم أجد إحداثيات المكان في الرابط", detail: "", code: -1)
+        throw LinkError(step: "No coordinates found in the link", detail: "", code: -1)
     }
 }

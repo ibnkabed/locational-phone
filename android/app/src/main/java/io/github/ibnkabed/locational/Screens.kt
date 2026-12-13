@@ -118,7 +118,7 @@ private data class Move(val point: Point, val seq: Int)
 @Composable
 fun LocationalScreen(store: PlaceStore, shared: MutableState<String?>) {
     MaterialTheme(colorScheme = lightColorScheme(primary = brandBlue)) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             val pass by Pass.state.collectAsState()
             if (pass.ok) Main(store, shared) else Locked(pass)
         }
@@ -160,7 +160,7 @@ private fun Main(store: PlaceStore, shared: MutableState<String?>) {
         if (moveMap) { seq += 1; move = Move(c, seq) }
         if (selectedName.isEmpty()) scope.launch {
             val n = Search.nameOf(c)
-            if (selected == c) selectedName = n ?: "نقطة ${Engine.format(c)}"
+            if (selected == c) selectedName = n ?: "Point ${Engine.format(c)}"
         }
     }
 
@@ -180,11 +180,11 @@ private fun Main(store: PlaceStore, shared: MutableState<String?>) {
             results = found
             when {
                 found.size == 1 -> choose(found[0].point, found[0].name, true)
-                found.isEmpty() -> searchError = "لا نتائج"
+                found.isEmpty() -> searchError = "No results"
                 else -> showResults = true
             }
         } catch (e: Exception) {
-            searchError = e.message ?: "لا نتائج"
+            searchError = e.message ?: "No results"
         } finally {
             searching = false
         }
@@ -227,7 +227,7 @@ private fun Main(store: PlaceStore, shared: MutableState<String?>) {
                         }
                     }
                     Spacer(Modifier.weight(1f))
-                    Chip("المفضلة والسابقة", Icons.Outlined.Stars, Color.Black, card, Modifier.testTag("places")) {
+                    Chip("Favorites and recent", Icons.Outlined.Stars, Color.Black, card, Modifier.testTag("places")) {
                         showPlaces = true
                     }
                 }
@@ -235,37 +235,37 @@ private fun Main(store: PlaceStore, shared: MutableState<String?>) {
                     Modifier.fillMaxWidth().background(card, RoundedCornerShape(12.dp)).padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    SecondsField("يبدأ التغيير بعد", delaySeconds, 0..3600, !engine.isPending) {
+                    SecondsField("Change after", delaySeconds, 0..3600, !engine.isPending) {
                         delaySeconds = it; prefs.edit().putInt("delaySeconds", it).apply()
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("إرجاع الموقع الأصلي تلقائيًا", Modifier.weight(1f))
+                        Text("Return the real location automatically", Modifier.weight(1f))
                         Switch(autoReturn, { autoReturn = it; prefs.edit().putBoolean("autoReturn", it).apply() },
                             enabled = !engine.isPending,
                             colors = SwitchDefaults.colors(checkedTrackColor = brandBlue))
                     }
-                    if (autoReturn) SecondsField("يرجع الأصلي بعد التغيير بـ", durationSeconds, 1..86_400, !engine.isPending) {
+                    if (autoReturn) SecondsField("Return the real location after", durationSeconds, 1..86_400, !engine.isPending) {
                         durationSeconds = it; prefs.edit().putInt("durationSeconds", it).apply()
                     }
                 }
                 Button(
                     onClick = {
                         val c = selected ?: return@Button
-                        val name = selectedName.ifEmpty { "نقطة ${Engine.format(c)}" }
+                        val name = selectedName.ifEmpty { "Point ${Engine.format(c)}" }
                         Engine.start(c, name, delaySeconds, if (autoReturn) durationSeconds else null)
                     },
                     enabled = selected != null && !engine.isPending,
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = brandBlue),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("start"),
-                ) { Text(if (engine.isPending) "قيد التنفيذ…" else "ابدأ تغيير الموقع", fontWeight = FontWeight.SemiBold, fontSize = 17.sp) }
+                ) { Text(if (engine.isPending) "In progress…" else "Change the location", fontWeight = FontWeight.SemiBold, fontSize = 17.sp) }
                 TextButton(
                     onClick = { Engine.returnNow() },
                     enabled = engine.phase != Phase.Returning,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).background(card, RoundedCornerShape(12.dp))
                         .border(1.dp, Color.Red.copy(alpha = 0.35f), RoundedCornerShape(12.dp)).testTag("return"),
-                ) { Text("إرجاع الموقع الأصلي", color = Color.Red, fontWeight = FontWeight.SemiBold, fontSize = 17.sp) }
+                ) { Text("Return the real location", color = Color.Red, fontWeight = FontWeight.SemiBold, fontSize = 17.sp) }
                 ReportedRow(here, ctx)
             }
         }
@@ -276,7 +276,7 @@ private fun Main(store: PlaceStore, shared: MutableState<String?>) {
                     Icon(Icons.Filled.Search, null, tint = secondary)
                     TextField(
                         value = query, onValueChange = { query = it },
-                        placeholder = { Text("ابحث عن مكان، أو الصق رابط خرائط، أو إحداثيات", maxLines = 1) },
+                        placeholder = { Text("Search a place, paste a map link or coordinates", maxLines = 1) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { focus.clearFocus(); scope.launch { open(query) } }),
@@ -287,10 +287,10 @@ private fun Main(store: PlaceStore, shared: MutableState<String?>) {
                     )
                     if (searching) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                     if (query.isNotEmpty()) IconButton({ query = ""; searchError = "" }) {
-                        Icon(Icons.Filled.Cancel, "مسح", tint = secondary)
+                        Icon(Icons.Filled.Cancel, "Clear", tint = secondary)
                     }
                     IconButton({ showSettings = true }, Modifier.testTag("settings")) {
-                        Icon(Icons.Filled.Settings, "الإعدادات", tint = brandBlue)
+                        Icon(Icons.Filled.Settings, "Settings", tint = brandBlue)
                     }
                 }
             }
@@ -301,7 +301,7 @@ private fun Main(store: PlaceStore, shared: MutableState<String?>) {
         }
     }
 
-    if (showResults) Sheet("نتائج البحث", { showResults = false }) {
+    if (showResults) Sheet("Search results", { showResults = false }) {
         LazyColumn {
             items(results) { r ->
                 Column(Modifier.fillMaxWidth().clickable { choose(r.point, r.name, true); showResults = false }
@@ -313,10 +313,10 @@ private fun Main(store: PlaceStore, shared: MutableState<String?>) {
             }
         }
     }
-    if (showPlaces) Sheet("الأماكن", { showPlaces = false }) {
+    if (showPlaces) Sheet("Places", { showPlaces = false }) {
         PlacesList(store, places) { p -> choose(p.point, p.name, true); showPlaces = false }
     }
-    if (showSettings) Sheet("الإعدادات", { showSettings = false }) { SettingsPane(engine) }
+    if (showSettings) Sheet("Settings", { showSettings = false }) { SettingsPane(engine) }
 }
 
 @Composable
@@ -367,7 +367,7 @@ private fun OsmMap(
         selected?.let {
             Marker(m).apply {
                 position = GeoPoint(it.lat, it.lon)
-                title = selectedName.ifEmpty { "المكان المختار" }
+                title = selectedName.ifEmpty { "Chosen place" }
                 icon = ContextCompat.getDrawable(ctx, R.drawable.pin_red)
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                 m.overlays.add(this)
@@ -376,7 +376,7 @@ private fun OsmMap(
         simulated?.let {
             Marker(m).apply {
                 position = GeoPoint(it.lat, it.lon)
-                title = "الموقع المغيَّر"
+                title = "Changed location"
                 icon = ContextCompat.getDrawable(ctx, R.drawable.dot_blue)
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                 m.overlays.add(this)
@@ -397,16 +397,16 @@ private fun StatusCard(s: EngineState, now: Long) {
         Phase.Idle -> s.status
         is Phase.Waiting -> {
             val left = ceil((p.until - now) / 1000.0).toInt().coerceAtLeast(0)
-            if (left > 0) "يتغيّر الموقع بعد $left ث" else "جارٍ تغيير الموقع…"
+            if (left > 0) "The location changes in $left s" else "Changing the location…"
         }
-        Phase.Changing -> "جارٍ تغيير الموقع…"
+        Phase.Changing -> "Changing the location…"
         is Phase.Changed -> {
-            val name = if (s.simulatedName.isEmpty()) "" else " إلى ${s.simulatedName}"
+            val name = if (s.simulatedName.isEmpty()) "" else " to ${s.simulatedName}"
             p.returnAt?.let {
-                "الموقع مغيَّر$name — يرجع الأصلي بعد ${ceil((it - now) / 1000.0).toInt().coerceAtLeast(0)} ث"
-            } ?: "الموقع مغيَّر$name"
+                "Location changed$name — back in ${ceil((it - now) / 1000.0).toInt().coerceAtLeast(0)} s"
+            } ?: "Location changed$name"
         }
-        Phase.Returning -> "جارٍ إرجاع الموقع الأصلي…"
+        Phase.Returning -> "Returning the real location…"
     }
     Row(Modifier.fillMaxWidth().background(card, RoundedCornerShape(12.dp)).padding(12.dp)) {
         Box(Modifier.padding(top = 6.dp).size(12.dp).background(color, CircleShape))
@@ -425,7 +425,7 @@ private fun PlaceRow(selected: Point?, name: String, places: List<Place>, onStar
         Icon(Icons.Filled.LocationOn, null, tint = Color.Red, modifier = Modifier.size(28.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(if (selected == null) "اضغط على الخريطة أو ابحث لاختيار مكان" else name.ifEmpty { "المكان المختار" },
+            Text(if (selected == null) "Tap the map or search to choose a place" else name.ifEmpty { "Chosen place" },
                 fontWeight = FontWeight.SemiBold)
             selected?.let {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -435,8 +435,8 @@ private fun PlaceRow(selected: Point?, name: String, places: List<Place>, onStar
         }
         selected?.let { c ->
             val fav = places.firstOrNull { it.distanceTo(c) <= 50 }?.favorite ?: false
-            IconButton({ onStar(c, name.ifEmpty { "نقطة ${Engine.format(c)}" }) }, Modifier.testTag("star")) {
-                Icon(if (fav) Icons.Filled.Star else Icons.Filled.StarBorder, "المفضلة",
+            IconButton({ onStar(c, name.ifEmpty { "Point ${Engine.format(c)}" }) }, Modifier.testTag("star")) {
+                Icon(if (fav) Icons.Filled.Star else Icons.Filled.StarBorder, "Favorite",
                     tint = if (fav) Color(0xFFFFCC00) else secondary)
             }
         }
@@ -461,12 +461,12 @@ private fun SecondsField(title: String, value: Int, range: IntRange, enabled: Bo
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f), color = brandBlue)
             IconButton({ onChange((value - 1).coerceAtLeast(range.first)) }, enabled = enabled) {
-                Icon(Icons.Filled.RemoveCircle, "أقل", tint = brandBlue)
+                Icon(Icons.Filled.RemoveCircle, "Less", tint = brandBlue)
             }
             Text(describe(value), fontWeight = FontWeight.SemiBold, color = brandBlue, fontSize = 18.sp,
                 modifier = Modifier.widthIn(min = 70.dp))
             IconButton({ onChange((value + 1).coerceAtMost(range.last)) }, enabled = enabled) {
-                Icon(Icons.Filled.AddCircle, "أكثر", tint = brandBlue)
+                Icon(Icons.Filled.AddCircle, "More", tint = brandBlue)
             }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -481,9 +481,9 @@ private fun SecondsField(title: String, value: Int, range: IntRange, enabled: Bo
 }
 
 fun describe(s: Int): String = when {
-    s < 60 -> "$s ث"
-    s % 60 == 0 -> "${s / 60} د"
-    else -> "${s / 60} د ${s % 60} ث"
+    s < 60 -> "$s s"
+    s % 60 == 0 -> "${s / 60} min"
+    else -> "${s / 60} min ${s % 60} s"
 }
 
 @Composable
@@ -493,11 +493,11 @@ private fun ReportedRow(here: android.location.Location?, ctx: Context) {
         Icon(Icons.Filled.MyLocation, null, tint = if (mock) brandBlue else Color(0xFF34C759), modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(8.dp))
         val text = when {
-            here != null -> "الجوال يقرأ الآن: " + Engine.format(Point(here.latitude, here.longitude)) +
-                if (mock) " (مغيَّر)" else " (حقيقي)"
+            here != null -> "The phone reads now: " + Engine.format(Point(here.latitude, here.longitude)) +
+                if (mock) " (changed)" else " (real)"
             ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED ->
-                "إذن الموقع غير ممنوح: فعّله من الإعدادات"
-            else -> "بانتظار قراءة الموقع…"
+                "Location permission not granted: allow it in Settings"
+            else -> "Waiting for a location reading…"
         }
         Text(text, fontSize = 12.sp, color = secondary, modifier = Modifier.testTag("reported"))
     }
@@ -508,11 +508,11 @@ private fun ReportedRow(here: android.location.Location?, ctx: Context) {
 private fun Sheet(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = grouped) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Column {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(title, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(1f))
-                    TextButton(onClose) { Text("تم", fontWeight = FontWeight.SemiBold) }
+                    TextButton(onClose) { Text("Done", fontWeight = FontWeight.SemiBold) }
                 }
                 content()
             }
@@ -525,28 +525,28 @@ private fun PlacesList(store: PlaceStore, places: List<Place>, onPick: (Place) -
     var renaming by remember { mutableStateOf<Place?>(null) }
     var newName by remember { mutableStateOf("") }
     LazyColumn(Modifier.padding(horizontal = 16.dp)) {
-        item { Section("المفضلة") }
+        item { Section("Favorites") }
         val favs = store.favorites(places)
-        if (favs.isEmpty()) item { Hint("لا مفضلة بعد: اضغط النجمة بجانب المكان المختار.") }
+        if (favs.isEmpty()) item { Hint("No favorites yet: tap the star beside the chosen place.") }
         items(favs, key = { it.id }) { p -> PlaceItem(p, store, onPick) { newName = p.name; renaming = p } }
-        item { Section("أماكن استُخدمت") }
+        item { Section("Recent places") }
         val recents = store.recents(places)
-        if (recents.isEmpty()) item { Hint("كل مكان يُستخدم يُحفظ هنا.") }
+        if (recents.isEmpty()) item { Hint("Every place you use is saved here.") }
         items(recents, key = { it.id }) { p -> PlaceItem(p, store, onPick) { newName = p.name; renaming = p } }
         item { Spacer(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) }
     }
     renaming?.let { p ->
         AlertDialog(
             onDismissRequest = { renaming = null },
-            title = { Text("اسم المكان") },
-            text = { OutlinedTextField(newName, { newName = it }, singleLine = true, label = { Text("الاسم") }) },
+            title = { Text("Place name") },
+            text = { OutlinedTextField(newName, { newName = it }, singleLine = true, label = { Text("Name") }) },
             confirmButton = {
                 TextButton({
                     if (newName.isNotBlank()) store.rename(p, newName.trim())
                     renaming = null
-                }) { Text("حفظ") }
+                }) { Text("Save") }
             },
-            dismissButton = { TextButton({ renaming = null }) { Text("إلغاء") } },
+            dismissButton = { TextButton({ renaming = null }) { Text("Cancel") } },
         )
     }
 }
@@ -572,9 +572,9 @@ private fun PlaceItem(p: Place, store: PlaceStore, onPick: (Place) -> Unit, onRe
                 Text(Engine.format(p.point), fontSize = 12.sp, color = secondary)
             }
         }
-        if (p.favorite && !p.pinned) IconButton({ store.pin(p) }) { Icon(Icons.Outlined.PushPin, "تثبيت", tint = brandBlue) }
-        IconButton(onRename) { Icon(Icons.Filled.Edit, "تسمية", tint = Color(0xFFFF9500)) }
-        IconButton({ store.delete(p) }) { Icon(Icons.Filled.Delete, "حذف", tint = Color.Red) }
+        if (p.favorite && !p.pinned) IconButton({ store.pin(p) }) { Icon(Icons.Outlined.PushPin, "Pin", tint = brandBlue) }
+        IconButton(onRename) { Icon(Icons.Filled.Edit, "Rename", tint = Color(0xFFFF9500)) }
+        IconButton({ store.delete(p) }) { Icon(Icons.Filled.Delete, "Delete", tint = Color.Red) }
     }
 }
 
@@ -592,7 +592,7 @@ private fun Locked(pass: PassState) {
         Text(Pass.explain(pass), fontSize = 15.sp, color = secondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.size(20.dp))
         Button({ checking = true; scope.launch { Pass.renewIfDue(); checking = false } }, enabled = !checking) {
-            Text(if (checking) "جارٍ التحقق…" else "تحقّق الآن")
+            Text(if (checking) "Checking…" else "Check now")
         }
     }
 }
@@ -602,34 +602,34 @@ private fun SettingsPane(engine: EngineState) {
     val ctx = LocalContext.current
     var ready by remember { mutableStateOf(Engine.canMock()) }
     LazyColumn(Modifier.padding(horizontal = 16.dp)) {
-        item { Section("طريقة العمل") }
+        item { Section("How it works") }
         item {
             Column(Modifier.fillMaxWidth().background(card, RoundedCornerShape(10.dp)).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("١. فعّل خيارات المطوّر: الإعدادات ← حول الهاتف ← اضغط «رقم الإصدار» سبع مرات.\n" +
-                    "٢. في خيارات المطوّر: «اختيار تطبيق الموقع الوهمي» ← Locational.\n" +
-                    "٣. اختر المكان والمؤقّت واضغط «ابدأ تغيير الموقع». «إرجاع الموقع الأصلي» يعيد الموقع الحقيقي فورًا.",
+                Text("1. Turn on Developer options: Settings → About phone → tap «Build number» seven times.\n" +
+                    "2. In Developer options: «Select mock location app» → Locational.\n" +
+                    "3. Choose the place and the timer, then press «Change the location». «Return the real location» brings the real location back at once.",
                     fontSize = 14.sp)
                 TextButton({ try { ctx.startActivity(Engine.developerOptions()) } catch (_: Exception) {} }) {
-                    Text("فتح خيارات المطوّر")
+                    Text("Open Developer options")
                 }
             }
         }
-        item { Section("الفحص") }
+        item { Section("Check") }
         item {
             Column(Modifier.fillMaxWidth().background(card, RoundedCornerShape(10.dp)).padding(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("تطبيق الموقع الوهمي", Modifier.weight(1f))
-                    Text(if (ready) "Locational" else "غير مختار", color = if (ready) Color(0xFF34C759) else Color.Red,
+                    Text("Mock location app", Modifier.weight(1f))
+                    Text(if (ready) "Locational" else "Not selected", color = if (ready) Color(0xFF34C759) else Color.Red,
                         modifier = Modifier.testTag("mock-state"))
                 }
-                TextButton({ ready = Engine.canMock() }) { Text("إعادة الفحص") }
+                TextButton({ ready = Engine.canMock() }) { Text("Check again") }
                 Text(engine.status, fontSize = 13.sp, color = secondary)
                 if (engine.lastError.isNotEmpty()) Text(engine.lastError, fontSize = 13.sp, color = Color.Red)
             }
         }
-        item { Section("السجل") }
-        if (engine.log.isEmpty()) item { Hint("لا شيء بعد") }
+        item { Section("Log") }
+        if (engine.log.isEmpty()) item { Hint("Nothing yet") }
         items(engine.log) { line ->
             Column(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
                 Text(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(line.time)), fontSize = 11.sp, color = secondary)

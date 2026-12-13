@@ -73,7 +73,7 @@ final class DeviceSession {
 
     private func openTunnel(ip: String, pairingPath: String) throws {
         var pairing: OpaquePointer?
-        try ffiCheck(idevice_pairing_file_read(pairingPath, &pairing), "قراءة ملف الاقتران")
+        try ffiCheck(idevice_pairing_file_read(pairingPath, &pairing), "Reading the pairing file")
 
         var address = sockaddr_in()
         address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
@@ -81,37 +81,37 @@ final class DeviceSession {
         address.sin_port = DeviceSession.lockdownPort.bigEndian
         guard inet_pton(AF_INET, ip, &address.sin_addr) == 1 else {
             idevice_pairing_file_free(pairing)
-            throw LinkError(step: "عنوان الجوال غير صالح", detail: ip, code: -1)
+            throw LinkError(step: "The phone address is not valid", detail: ip, code: -1)
         }
         let providerError = withUnsafePointer(to: &address) { pointer in
             pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) {
                 idevice_tcp_provider_new($0, pairing, "Locational", &provider)   // consumes the pairing file
             }
         }
-        try ffiCheck(providerError, "تجهيز الاتصال")
+        try ffiCheck(providerError, "Preparing the connection")
 
         var proxy: OpaquePointer?
-        try ffiCheck(core_device_proxy_connect(provider, &proxy), "الاتصال بالجوال (CoreDeviceProxy)")
+        try ffiCheck(core_device_proxy_connect(provider, &proxy), "Connecting to the phone (CoreDeviceProxy)")
         var rsdPort: UInt16 = 0
         if let error = core_device_proxy_get_server_rsd_port(proxy, &rsdPort) {
             core_device_proxy_free(proxy)
-            try ffiCheck(error, "منفذ RSD")
+            try ffiCheck(error, "RSD port")
         }
-        try ffiCheck(core_device_proxy_create_tcp_adapter(proxy, &adapter), "النفق")   // consumes the proxy
+        try ffiCheck(core_device_proxy_create_tcp_adapter(proxy, &adapter), "The tunnel")   // consumes the proxy
 
         var stream: OpaquePointer?
-        try ffiCheck(adapter_connect(adapter, rsdPort, &stream), "الاتصال بـ RSD")
-        try ffiCheck(rsd_handshake_new(stream, &handshake), "مصافحة RSD")             // consumes the stream
+        try ffiCheck(adapter_connect(adapter, rsdPort, &stream), "Connecting to RSD")
+        try ffiCheck(rsd_handshake_new(stream, &handshake), "RSD handshake")             // consumes the stream
     }
 
     /// Step 2's channels: instruments → LocationSimulation, deviceinfo, processcontrol.
     func openInstruments() throws {
         guard simulation == nil else { return }
-        try ffiCheck(remote_server_connect_rsd(adapter, handshake, &server), "خدمة المطوّر (instruments)")
-        try ffiCheck(location_simulation_new(server, &simulation), "قناة محاكاة الموقع")
+        try ffiCheck(remote_server_connect_rsd(adapter, handshake, &server), "Developer service (instruments)")
+        try ffiCheck(location_simulation_new(server, &simulation), "Location simulation channel")
         do {
-            try ffiCheck(device_info_new(server, &deviceInfo), "قناة معلومات الجهاز")
-            try ffiCheck(process_control_new(server, &processControl), "قناة التحكم بالعمليات")
+            try ffiCheck(device_info_new(server, &deviceInfo), "Device info channel")
+            try ffiCheck(process_control_new(server, &processControl), "Process control channel")
         } catch {
             // The reset's locationd step needs them; the simulation itself does not.
             NSLog("[Locational] optional channels: %@", error.localizedDescription)
@@ -120,20 +120,20 @@ final class DeviceSession {
 
     func setLocation(latitude: Double, longitude: Double) throws {
         try openInstruments()
-        try ffiCheck(location_simulation_set(simulation, latitude, longitude), "تغيير الموقع")
+        try ffiCheck(location_simulation_set(simulation, latitude, longitude), "Changing the location")
     }
 
     func clearLocation() throws {
         try openInstruments()
-        try ffiCheck(location_simulation_clear(simulation), "إيقاف المحاكاة")
+        try ffiCheck(location_simulation_clear(simulation), "Stopping the simulation")
     }
 
     func runningProcesses() throws -> [RunningProcess] {
         try openInstruments()
-        guard let deviceInfo else { throw LinkError(step: "قناة معلومات الجهاز غير متاحة", detail: "", code: -1) }
+        guard let deviceInfo else { throw LinkError(step: "The device info channel is not available", detail: "", code: -1) }
         var list: UnsafeMutablePointer<UnsafeMutablePointer<IdeviceRunningProcess>?>?
         var count: UInt = 0
-        try ffiCheck(device_info_running_processes(deviceInfo, &list, &count), "قائمة العمليات")
+        try ffiCheck(device_info_running_processes(deviceInfo, &list, &count), "Process list")
         defer { device_info_running_processes_free(list, count) }
         guard let list else { return [] }
         var result: [RunningProcess] = []
@@ -156,8 +156,8 @@ final class DeviceSession {
 
     func kill(pid: UInt64) throws {
         try openInstruments()
-        guard let processControl else { throw LinkError(step: "قناة التحكم بالعمليات غير متاحة", detail: "", code: -1) }
-        try ffiCheck(process_control_kill_app(processControl, pid), "إعادة تشغيل locationd")
+        guard let processControl else { throw LinkError(step: "The process control channel is not available", detail: "", code: -1) }
+        try ffiCheck(process_control_kill_app(processControl, pid), "Restarting locationd")
     }
 
     func close() {
@@ -189,10 +189,10 @@ extension DeviceSession {
         switch DiskImageMethod.current {
         case .cryptex:
             var assets: OpaquePointer?
-            try ffiCheck(cryptex1_assets_load(directory.path, &assets), "تحميل ملفات قرص المطوّر")
+            try ffiCheck(cryptex1_assets_load(directory.path, &assets), "Loading the developer disk image files")
             defer { cryptex1_assets_free(assets) }
             var installed: UnsafeMutablePointer<InstalledCryptexC>?
-            try ffiCheck(cryptexd_install_ddi(adapter, handshake, assets, &installed), "تثبيت قرص المطوّر")
+            try ffiCheck(cryptexd_install_ddi(adapter, handshake, assets, &installed), "Installing the developer disk image")
             cryptexd_free_installed_cryptex(installed)
         case .personalized:
             let image = try Data(contentsOf: directory.appendingPathComponent("Image.dmg"), options: .mappedIfSafe)
@@ -207,10 +207,10 @@ extension DeviceSession {
             try ffiCheck(chipError, "UniqueChipID")
             var chipID: UInt64 = 0
             if let chipPlist { plist_get_uint_val(chipPlist, &chipID); plist_free(chipPlist) }
-            guard chipID != 0 else { throw LinkError(step: "UniqueChipID", detail: "فارغ", code: -1) }
+            guard chipID != 0 else { throw LinkError(step: "UniqueChipID", detail: "empty", code: -1) }
 
             var mounter: OpaquePointer?
-            try ffiCheck(image_mounter_connect_rsd(adapter, handshake, &mounter), "خدمة تركيب الأقراص")
+            try ffiCheck(image_mounter_connect_rsd(adapter, handshake, &mounter), "Image mounter service")
             defer { image_mounter_free(mounter) }
             let error = image.withUnsafeBytes { i in
                 trust.withUnsafeBytes { t in
@@ -224,7 +224,7 @@ extension DeviceSession {
                     }
                 }
             }
-            try ffiCheck(error, "تركيب قرص المطوّر")
+            try ffiCheck(error, "Mounting the developer disk image")
         }
     }
 }

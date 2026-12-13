@@ -96,10 +96,10 @@ final class Pass: ObservableObject {
 
     var explanation: String {
         switch reason {
-        case "sub_inactive": return "انتهى اشتراك Locational Pro، فتوقّف Locational. جدّد الاشتراك ثم ثبّته من جديد من Locational Pro."
-        case "key_invalid", "key_other_machine", "license_needed": return "مفتاح اشتراك Locational Pro غير صالح. ثبّت التطبيق من Locational Pro باشتراك فعّال."
-        case "region": return "Locational غير متاح في منطقتك."
-        default: return "Locational يعمل مع اشتراك Locational Pro. صِل الجوال بالإنترنت ليتجدد التصريح، أو ثبّته من Locational Pro على الكمبيوتر."
+        case "sub_inactive": return "Your Locational Pro subscription has ended, so Locational has stopped. Renew it, then install the app again from Locational Pro."
+        case "key_invalid", "key_other_machine", "license_needed": return "This Locational Pro license is not valid. Install the app from Locational Pro with an active subscription."
+        case "region": return "Locational is not available in your region."
+        default: return "Locational works with a Locational Pro subscription. Connect the phone to the internet to renew its pass, or install it from Locational Pro on your PC."
         }
     }
 }
@@ -114,7 +114,7 @@ struct LockedView: View {
             Image(systemName: "location.circle.fill").font(.system(size: 56)).foregroundStyle(brandBlue)
             Text("Locational Pro").font(.title2.weight(.semibold))
             Text(pass.explanation).multilineTextAlignment(.center).foregroundStyle(.secondary)
-            Button(checking ? "جارٍ التحقق…" : "تحقّق الآن") {
+            Button(checking ? "Checking…" : "Check now") {
                 checking = true
                 Task { await pass.renewIfDue(); checking = false }
             }

@@ -38,10 +38,10 @@ struct ContentView: View {
                     choose(place.coordinate, name: place.name, move: true)
                     showPlaces = false
                 }
-                .environment(\.layoutDirection, .rightToLeft)
+                .environment(\.layoutDirection, .leftToRight)
             }
             .sheet(isPresented: $showSettings) {
-                SettingsView().environment(\.layoutDirection, .rightToLeft)
+                SettingsView().environment(\.layoutDirection, .leftToRight)
             }
             .onAppear {
                 if selected == nil, let pin = places.pinned {
@@ -58,11 +58,11 @@ struct ContentView: View {
             Map(position: $camera) {
                 UserAnnotation()
                 if let selected {
-                    Marker(selectedName.isEmpty ? "المكان المختار" : selectedName, coordinate: selected)
+                    Marker(selectedName.isEmpty ? "Chosen place" : selectedName, coordinate: selected)
                         .tint(.red)
                 }
                 if let sim = engine.simulatedPoint {
-                    Annotation("الموقع المغيَّر", coordinate: sim) {
+                    Annotation("Changed location", coordinate: sim) {
                         Image(systemName: "location.circle.fill")
                             .font(.system(size: 30))
                             .foregroundStyle(.white, brandBlue)
@@ -86,7 +86,7 @@ struct ContentView: View {
     private var searchBar: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-            TextField("ابحث عن مكان، أو الصق رابط خرائط، أو إحداثيات", text: $query)
+            TextField("Search a place, paste a map link or coordinates", text: $query)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
@@ -122,16 +122,16 @@ struct ContentView: View {
                     showResults = false
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(item.name ?? "مكان").font(.body)
+                        Text(item.name ?? "Place").font(.body)
                         Text(item.placemark.title ?? "").font(.caption).foregroundStyle(.secondary)
                     }
                 }
             }
-            .navigationTitle("نتائج البحث")
+            .navigationTitle("Search results")
             .navigationBarTitleDisplayMode(.inline)
         }
         .presentationDetents([.medium, .large])
-        .environment(\.layoutDirection, .rightToLeft)
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     private func search() async {
@@ -166,12 +166,12 @@ struct ContentView: View {
             if results.count == 1, let only = results.first {
                 choose(only.placemark.coordinate, name: only.name ?? text, move: true)
             } else if results.isEmpty {
-                searchError = "لا نتائج"
+                searchError = "No results"
             } else {
                 showResults = true
             }
         } catch {
-            searchError = "لا نتائج"
+            searchError = "No results"
         }
     }
 
@@ -191,10 +191,10 @@ struct ContentView: View {
             Task {
                 let geocoder = CLGeocoder()
                 let marks = try? await geocoder.reverseGeocodeLocation(CLLocation(latitude: c.latitude, longitude: c.longitude),
-                                                                    preferredLocale: Locale(identifier: "ar"))
+                                                                    preferredLocale: Locale(identifier: "en_US"))
                 guard selected?.latitude == c.latitude, selected?.longitude == c.longitude else { return }
                 let m = marks?.first
-                selectedName = m?.name ?? m?.locality ?? "نقطة \(Engine.format(c))"
+                selectedName = m?.name ?? m?.locality ?? "Point \(Engine.format(c))"
             }
         }
     }
@@ -250,16 +250,16 @@ struct ContentView: View {
             return engine.status
         case .waiting(let until):
             let s = max(0, Int(ceil(until.timeIntervalSince(now))))
-            return s > 0 ? "يتغيّر الموقع بعد \(s) ث" : "جارٍ تغيير الموقع…"
+            return s > 0 ? "The location changes in \(s) s" : "Changing the location…"
         case .changing:
-            return "جارٍ تغيير الموقع…"
+            return "Changing the location…"
         case .changed(let returnAt):
-            let name = engine.simulatedName.isEmpty ? "" : " إلى \(engine.simulatedName)"
-            guard let returnAt else { return "الموقع مغيَّر\(name)" }
+            let name = engine.simulatedName.isEmpty ? "" : " to \(engine.simulatedName)"
+            guard let returnAt else { return "Location changed\(name)" }
             let s = max(0, Int(ceil(returnAt.timeIntervalSince(now))))
-            return "الموقع مغيَّر\(name) — يرجع الأصلي بعد \(s) ث"
+            return "Location changed\(name) — back in \(s) s"
         case .returning:
-            return "جارٍ إرجاع الموقع الأصلي…"
+            return "Returning the real location…"
         }
     }
 
@@ -267,7 +267,7 @@ struct ContentView: View {
         HStack(spacing: 10) {
             Image(systemName: "mappin.circle.fill").font(.title2).foregroundStyle(.red)
             VStack(alignment: .leading, spacing: 2) {
-                Text(selected == nil ? "اضغط على الخريطة أو ابحث لاختيار مكان" : (selectedName.isEmpty ? "المكان المختار" : selectedName))
+                Text(selected == nil ? "Tap the map or search to choose a place" : (selectedName.isEmpty ? "Chosen place" : selectedName))
                     .font(.subheadline.weight(.semibold))
                 if let selected {
                     Text(Engine.format(selected)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
@@ -279,7 +279,7 @@ struct ContentView: View {
             if let selected {
                 let fav = places.same(as: selected)?.favorite ?? false
                 Button {
-                    places.toggleFavorite(selected, name: selectedName.isEmpty ? "نقطة \(Engine.format(selected))" : selectedName)
+                    places.toggleFavorite(selected, name: selectedName.isEmpty ? "Point \(Engine.format(selected))" : selectedName)
                 } label: {
                     Image(systemName: fav ? "star.fill" : "star").font(.title3).foregroundStyle(fav ? Color.yellow : Color.secondary)
                 }
@@ -304,7 +304,7 @@ struct ContentView: View {
             }
             Spacer()
             Button { showPlaces = true } label: {
-                Label("المفضلة والسابقة", systemImage: "star.circle")
+                Label("Favorites and recent", systemImage: "star.circle")
                     .font(.subheadline)
                     .padding(.horizontal, 12).padding(.vertical, 8)
                     .background(Color(.secondarySystemGroupedBackground), in: Capsule())
@@ -315,10 +315,10 @@ struct ContentView: View {
 
     private var timerCard: some View {
         VStack(spacing: 10) {
-            SecondsField(title: "يبدأ التغيير بعد", value: $delaySeconds, range: 0...3600)
-            Toggle("إرجاع الموقع الأصلي تلقائيًا", isOn: $autoReturn).tint(brandBlue)
+            SecondsField(title: "Change after", value: $delaySeconds, range: 0...3600)
+            Toggle("Return the real location automatically", isOn: $autoReturn).tint(brandBlue)
             if autoReturn {
-                SecondsField(title: "يرجع الأصلي بعد التغيير بـ", value: $durationSeconds, range: 1...86_400)
+                SecondsField(title: "Return the real location after", value: $durationSeconds, range: 1...86_400)
             }
         }
         .padding(12)
@@ -330,10 +330,10 @@ struct ContentView: View {
         VStack(spacing: 10) {
             Button {
                 guard let selected else { return }
-                let name = selectedName.isEmpty ? "نقطة \(Engine.format(selected))" : selectedName
+                let name = selectedName.isEmpty ? "Point \(Engine.format(selected))" : selectedName
                 engine.start(selected, name: name, delay: delaySeconds, duration: autoReturn ? durationSeconds : nil)
             } label: {
-                Text(engine.isPending ? "قيد التنفيذ…" : "ابدأ تغيير الموقع")
+                Text(engine.isPending ? "In progress…" : "Change the location")
                     .font(.headline)
                     .frame(maxWidth: .infinity, minHeight: 50)
             }
@@ -345,7 +345,7 @@ struct ContentView: View {
             Button {
                 engine.returnNow()
             } label: {
-                Text("إرجاع الموقع الأصلي")
+                Text("Return the real location")
                     .font(.headline)
                     .foregroundStyle(.red)
                     .frame(maxWidth: .infinity, minHeight: 50)
@@ -362,11 +362,11 @@ struct ContentView: View {
             Image(systemName: watcher.simulated ? "location.fill.viewfinder" : "location.fill")
                 .foregroundStyle(watcher.simulated ? brandBlue : .green)
             if let here = watcher.current?.coordinate {
-                Text("الجوال يقرأ الآن: ").font(.caption)
+                Text("The phone reads now: ").font(.caption)
                 + Text(Engine.format(here)).font(.caption.monospacedDigit())
-                + Text(watcher.simulated ? " (مغيَّر)" : " (حقيقي)").font(.caption.weight(.semibold))
+                + Text(watcher.simulated ? " (changed)" : " (real)").font(.caption.weight(.semibold))
             } else {
-                Text(watcher.authorization == .denied ? "إذن الموقع مرفوض: فعّله من الإعدادات" : "بانتظار قراءة الموقع…")
+                Text(watcher.authorization == .denied ? "Location permission denied: allow it in Settings" : "Waiting for a location reading…")
                     .font(.caption)
             }
             Spacer()
@@ -413,8 +413,8 @@ struct SecondsField: View {
     }
 
     static func describe(_ s: Int) -> String {
-        if s < 60 { return "\(s) ث" }
-        if s % 60 == 0 { return "\(s / 60) د" }
-        return "\(s / 60) د \(s % 60) ث"
+        if s < 60 { return "\(s) s" }
+        if s % 60 == 0 { return "\(s / 60) min" }
+        return "\(s / 60) min \(s % 60) s"
     }
 }

@@ -34,7 +34,7 @@ data class LogLine(val time: Long, val text: String, val isError: Boolean)
 
 data class EngineState(
     val phase: Phase = Phase.Idle,
-    val status: String = "جاهز",
+    val status: String = "Ready",
     val lastError: String = "",
     val simulated: Point? = null,
     val simulatedName: String = "",
@@ -80,10 +80,10 @@ object Engine {
         val startAt = System.currentTimeMillis() + delaySeconds.coerceAtLeast(0) * 1000L
         _state.update {
             it.copy(phase = Phase.Waiting(startAt), lastError = "",
-                status = if (delaySeconds > 0) "يتغيّر الموقع بعد $delaySeconds ث" else "جارٍ تغيير الموقع…")
+                status = if (delaySeconds > 0) "The location changes in $delaySeconds s" else "Changing the location…")
         }
         if (!Pass.check()) { fail(Pass.explain(Pass.state.value)); return }
-        note("خطة: $name — بعد $delaySeconds ث" + (durationSeconds?.let { "، ثم الإرجاع بعد $it ث" } ?: "، بلا إرجاع تلقائي"))
+        note("Plan: $name — in $delaySeconds s" + (durationSeconds?.let { ", then back after $it s" } ?: ", no automatic return"))
         if (!canMock()) { fail(NOT_MOCK_APP); return }
         LocationService.start(app)
 
@@ -92,7 +92,7 @@ object Engine {
             val wait = startAt - System.currentTimeMillis()
             if (wait > 0) delay(wait)
 
-            _state.update { it.copy(phase = Phase.Changing, status = "جارٍ تغيير الموقع…") }
+            _state.update { it.copy(phase = Phase.Changing, status = "Changing the location…") }
             try {
                 addProviders()
                 push(c)
@@ -102,22 +102,22 @@ object Engine {
             }
             val returnAt = durationSeconds?.let { System.currentTimeMillis() + it.coerceAtLeast(1) * 1000L }
             _state.update {
-                it.copy(phase = Phase.Changed(returnAt), simulated = c, simulatedName = name, status = "الموقع مغيَّر إلى $name")
+                it.copy(phase = Phase.Changed(returnAt), simulated = c, simulatedName = name, status = "Location changed to $name")
             }
-            note("تغيّر الموقع إلى $name (${format(c)})")
+            note("Location changed to $name (${format(c)})")
             startResending(c)
 
             if (returnAt == null) return@launch
             val left = returnAt - System.currentTimeMillis()
             if (left > 0) delay(left)
-            performReset("انتهى وقت التغيير")
+            performReset("the change time ended")
         }
     }
 
-    /** «إرجاع الموقع الأصلي»: cancels any plan and returns the real location at once. */
+    /** «Return the real location»: cancels any plan and returns the real location at once. */
     fun returnNow() {
         plan?.cancel()
-        plan = scope.launch { performReset("إرجاع يدوي") }
+        plan = scope.launch { performReset("returned by hand") }
     }
 
     /** The app's task removed or the service stopped: never leave the phone on a changed location. */
@@ -129,14 +129,14 @@ object Engine {
 
     private suspend fun performReset(reason: String) {
         resend?.cancel()
-        _state.update { it.copy(phase = Phase.Returning, status = "جارٍ إرجاع الموقع الأصلي…") }
+        _state.update { it.copy(phase = Phase.Returning, status = "Returning the real location…") }
         val ok = removeProviders()
         delay(300)
         _state.update {
             it.copy(phase = Phase.Idle, simulated = null, simulatedName = "",
-                status = if (ok) "عاد الموقع الأصلي" else "عاد الموقع، مع تنبيه")
+                status = if (ok) "The real location is back" else "The location is back, with a warning")
         }
-        note("عاد الموقع الأصلي ($reason)")
+        note("The real location is back ($reason)")
         LocationService.stop(app)
     }
 
@@ -150,9 +150,9 @@ object Engine {
                 if (++tick % 60 == 0) {
                     // Once a minute: a pass that ends (or is refused) returns the real location.
                     if (tick % 3600 == 0) scope.launch { Pass.renewIfDue() }
-                    if (!Pass.check()) { performReset("انتهى تصريح الاشتراك"); return@launch }
+                    if (!Pass.check()) { performReset("the subscription pass ended"); return@launch }
                 }
-                try { push(c) } catch (e: Exception) { note("إعادة الإرسال: ${e.message}", error = true) }
+                try { push(c) } catch (e: Exception) { note("Resend: ${e.message}", error = true) }
             }
         }
     }
@@ -196,7 +196,7 @@ object Engine {
 
     private fun fail(text: String) {
         resend?.cancel()
-        _state.update { it.copy(lastError = text, status = "تعذّر", phase = if (it.simulated == null) Phase.Idle else it.phase) }
+        _state.update { it.copy(lastError = text, status = "Failed", phase = if (it.simulated == null) Phase.Idle else it.phase) }
         note(text, error = true)
         if (_state.value.simulated == null) LocationService.stop(app)
     }
@@ -207,8 +207,8 @@ object Engine {
 
     fun format(c: Point): String = String.format(Locale.US, "%.6f, %.6f", c.lat, c.lon)
 
-    const val NOT_MOCK_APP = "Locational ليس تطبيق الموقع الوهمي بعد.\n" +
-        "الإعدادات ← خيارات المطوّر ← «اختيار تطبيق الموقع الوهمي» ← Locational."
+    const val NOT_MOCK_APP = "Locational is not the mock location app yet.\n" +
+        "Settings → Developer options → Select mock location app → Locational."
 
     private fun explain(e: Exception): String = when (e) {
         is SecurityException -> NOT_MOCK_APP

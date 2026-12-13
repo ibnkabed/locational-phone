@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key>
-    <string>ar</string>
+    <string>en</string>
     <key>CFBundleDisplayName</key>
     <string>Locational</string>
     <key>CFBundleExecutable</key>
@@ -25,11 +25,11 @@
     <key>ITSAppUsesNonExemptEncryption</key>
     <false/>
     <key>NSLocationWhenInUseUsageDescription</key>
-    <string>يعرض Locational الموقع الذي يراه الجوال الآن، ليتأكد أن التغيير والإرجاع تمّا فعلًا.</string>
+    <string>Locational shows the location the phone reads now, to confirm that the change and the return really happened.</string>
     <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-    <string>يبقى Locational يعمل في الخلفية أثناء المؤقّت حتى يُرجع الموقع الأصلي في وقته.</string>
+    <string>Locational keeps running in the background during the timer so it returns the real location on time.</string>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>يتصل Locational بخدمة المطوّر في هذا الجوال نفسه عبر LocalDevVPN.</string>
+    <string>Locational connects to this phone’s own developer service through LocalDevVPN.</string>
     <key>UIBackgroundModes</key>
     <array>
         <string>location</string>

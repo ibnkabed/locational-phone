@@ -2,7 +2,7 @@ import XCTest
 
 /// Walks the app in the simulator: search by coordinates, the settings and places sheets, then a full
 /// change-and-return attempt. With no phone behind LocalDevVPN the change must fail with a clear message,
-/// never crash, and «إرجاع الموقع الأصلي» must still work.
+/// never crash, and «Return the real location» must still work.
 final class LocationalUITests: XCTestCase {
     private var app: XCUIApplication!
 
@@ -34,7 +34,7 @@ final class LocationalUITests: XCTestCase {
         XCTAssertTrue(search.waitForExistence(timeout: 15))
         let status = app.staticTexts["status"]
         XCTAssertTrue(status.waitForExistence(timeout: 5))
-        XCTAssertEqual(status.label, "جاهز")
+        XCTAssertEqual(status.label, "Ready")
         shot("01-start")
 
         search.tap()
@@ -46,14 +46,14 @@ final class LocationalUITests: XCTestCase {
         shot("02-place-chosen")
 
         app.buttons["settings"].tap()
-        XCTAssertTrue(app.navigationBars["الإعدادات"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
         shot("03-settings")
-        app.navigationBars["الإعدادات"].buttons["تم"].tap()
+        app.navigationBars["Settings"].buttons["Done"].tap()
 
         app.buttons["places"].tap()
-        XCTAssertTrue(app.navigationBars["الأماكن"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Places"].waitForExistence(timeout: 5))
         shot("04-places")
-        app.navigationBars["الأماكن"].buttons["تم"].tap()
+        app.navigationBars["Places"].buttons["Done"].tap()
 
         let start = app.buttons["start"]
         XCTAssertTrue(start.waitForExistence(timeout: 5))
@@ -61,8 +61,8 @@ final class LocationalUITests: XCTestCase {
         sleep(1)
         shot("05-started")
 
-        // No phone answers at 10.7.0.1 here: the attempt must end in «تعذّر» with its reason, and the app stays up.
-        expectation(for: NSPredicate(format: "label == %@", "تعذّر"), evaluatedWith: status)
+        // No phone answers at 10.7.0.1 here: the attempt must end in «Failed» with its reason, and the app stays up.
+        expectation(for: NSPredicate(format: "label == %@", "Failed"), evaluatedWith: status)
         waitForExpectations(timeout: 120)
         XCTAssertEqual(app.state, .runningForeground)
         shot("06-no-phone-message")
