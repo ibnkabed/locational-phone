@@ -24,6 +24,12 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // English only (owner, 2026-12-13): the libraries' own translations are left out, so nothing shows in another
+    // language even on a phone set to one.
+    androidResources {
+        localeFilters += listOf("en")
+    }
+
     signingConfigs {
         create("release") {
             if (sign.getProperty("storeFile") != null) {
