@@ -215,6 +215,7 @@ export const isPage = (path) => !path.startsWith("/download/")
 const DOWNLOADS = {
   "/download/Locational.apk": ["/_dl/apk/", "application/vnd.android.package-archive"],
   "/download/LocationalPhone-Setup.exe": ["/_dl/setup/", "application/octet-stream"],
+  "/download/LocationalPhone-Mac.dmg": ["/_dl/dmg/", "application/x-apple-diskimage"],
 };
 
 export default {

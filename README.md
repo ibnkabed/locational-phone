@@ -27,7 +27,8 @@
   <b>Android:</b> Android 12 or later. Download the APK from the page, enter your key once,<br>
   and choose Locational as the mock location app. It renews itself over the internet.<br>
   <b>iPhone:</b> iOS 17.4 or later · iPhone XS, XR and every newer iPhone, Developer Mode on.<br>
-  Locational Phone for Windows installs the app by cable and renews it every 3 days.
+  Locational Phone for Windows or for Mac (Apple silicon, macOS 12+) installs the app by cable<br>
+  and renews it every 3 days. On a Mac, open it once with System Settings › Privacy &amp; Security › Open Anyway.
 </p>
 
 <p align="center">
