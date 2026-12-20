@@ -41,6 +41,31 @@ jobs:
           codesign --verify --deep --verbose=2 "mac/dist/Locational Phone.app"
           hdiutil verify mac/dist/LocationalPhone-Mac.dmg
 
+      - name: Open the app and ask its own server, as a user would
+        run: |
+          "mac/dist/Locational Phone.app/Contents/MacOS/Locational Phone" &
+          APP=$!
+          S="$HOME/Library/Application Support/Locational Phone/session.json"
+          for i in $(seq 1 60); do [ -f "$S" ] && break; sleep 1; done
+          sleep 10
+          PORT=$(python -c "import json,sys;print(json.load(open(sys.argv[1]))['port'])" "$S")
+          SECRET=$(python -c "import json,sys;print(json.load(open(sys.argv[1]))['secret'])" "$S")
+          curl -sf -H "x-lphone: $SECRET" "http://127.0.0.1:$PORT/api/status" | tee status.json
+          grep -q '"iphones"' status.json
+          curl -sf "http://127.0.0.1:$PORT/" | grep -q 'Locational Phone'
+          test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/api/status")" = 403
+          test -f "$HOME/Library/LaunchAgents/io.github.ibnkabed.locationalphone.plist"
+          mkdir -p screens && screencapture -x screens/mac-window.png
+          kill $APP; wait $APP || true
+
+      - name: Keep the window screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-screens
+          path: screens
+          if-no-files-found: ignore
+
       - name: Keep the DMG
         uses: actions/upload-artifact@v4
         with:
