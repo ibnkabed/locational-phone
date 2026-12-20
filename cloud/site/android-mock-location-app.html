@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use a mock location app on Android, without root | Locational Phone</title>
+<meta name="description" content="Change an Android phone&#x27;s GPS location from the phone with Android&#x27;s own mock location setting. No root, Android 12 and later, with a timer and one-tap return.">
+<link rel="canonical" href="https://locational-phone.pages.dev/android-mock-location-app">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://locational-phone.pages.dev/android-mock-location-app">
+<meta property="og:title" content="How to use a mock location app on Android, without root">
+<meta property="og:description" content="Change an Android phone&#x27;s GPS location from the phone with Android&#x27;s own mock location setting. No root, Android 12 and later, with a timer and one-tap return.">
+<meta property="og:image" content="https://locational-phone.pages.dev/img/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/icon.png">
+<style>:root{--bg:#0b1220;--card:#121b2e;--line:#22304d;--text:#eef3fb;--muted:#9fb0cc;--accent:#0a84ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 "Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--accent)}.wrap{max-width:780px;margin:0 auto;padding:0 22px}
+header{display:flex;align-items:center;gap:12px;padding:18px 0;border-bottom:1px solid var(--line)}
+header img{width:32px;height:32px;border-radius:8px}header a.name{font-weight:700;color:var(--text);text-decoration:none;flex:1}
+.btn{display:inline-block;border-radius:12px;background:var(--accent);color:#fff;font-weight:650;padding:12px 20px;text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.12;margin:34px 0 12px;letter-spacing:-.02em}
+h2{font-size:24px;margin:34px 0 8px}.lead{color:var(--muted);font-size:19px}
+p,li{color:#d5deec}ol li,ul li{margin:6px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:20px 0}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}
+nav.more{border-top:1px solid var(--line);margin-top:40px;padding-top:18px}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:22px 0 40px;color:var(--muted);font-size:14px}
+img.shot{width:min(100%,330px);border-radius:16px;border:1px solid var(--line);display:block;margin:20px auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img src="/img/icon.png" alt=""><a class="name" href="/">Locational Phone</a><a class="btn" href="/#get">Get it</a></header>
+<main>
+<h1>Use a mock location app on Android, without root</h1>
+<p class="lead">Android has a built-in way to test location: in Developer options you choose one <i>mock location app</i>, and the phone takes its location from that app. Locational is such an app: it feeds the GPS, network and fused providers, so every app on the phone sees the place you chose.</p>
+<div class="box"><b>You need:</b> an Android phone on Android 12 or later, with Developer options turned on, and a Locational Phone key. No root, no PC.</div>
+<h2>Step by step</h2>
+<ol>
+<li><b>Download the APK</b> from <a href="/">the home page</a> on the phone and install it.</li>
+<li><b>Enter your key</b> once when Locational opens.</li>
+<li><b>Turn on Developer options:</b> Settings › About phone › tap <i>Build number</i> seven times.</li>
+<li><b>Choose Locational</b> in Developer options › <i>Select mock location app</i>. The app's settings show whether it is chosen.</li>
+<li><b>Pick a place and press <i>Change the location</i>.</b> It changes after the time you chose and comes back by itself, or at once with <i>Return the real location</i>.</li>
+</ol>
+<img class="shot" src="/img/android-changed.png" alt="Locational on Android while the location is changed" loading="lazy" width="330">
+<h2>What the settings screen checks</h2>
+<p>Locational's settings explain the three steps and check that it is the selected mock location app, with a button that opens Developer options.</p>
+<img class="shot" src="/img/android-settings.png" alt="Locational settings on Android: how it works and the mock location check" loading="lazy" width="330">
+<h2>Common questions</h2>
+<p><b>Is root needed?</b> No. Mock locations are part of Android's Developer options.</p>
+<p><b>Does it need Google services?</b> No. The map is OpenStreetMap.</p>
+<p><b>How does the key stay valid?</b> The app renews its pass over the internet while your membership is active. $5 a month, one key per phone, no free trial.</p>
+<div class="cta"><a class="btn" href="/#get">Get Locational Phone</a><a class="btn ghost" href="/#video">Watch the demo</a><a class="btn ghost" href="/#pricing">Pricing</a></div>
+<nav class="more"><b>More guides</b><ul><li><a href="/change-iphone-location-without-jailbreak">Change your iPhone&#x27;s location from the iPhone itself</a></li><li><a href="/android-mock-location-app">Use a mock location app on Android, without root</a></li><li><a href="/test-location-based-apps-on-your-phone">Test location-based apps on your own phone</a></li></ul></nav>
+</main>
+<footer>
+<p>iPhone is a trademark of Apple Inc. Android is a trademark of Google LLC. Locational Phone is not affiliated with or endorsed by Apple or Google.</p>
+<p>Free software under the GNU GPL v3. <a href="https://github.com/ibnkabed/locational-phone" style="color:inherit">Source code on GitHub</a>. Copyright (c) 2026 IbnKabed</p>
+</footer>
+</div>
+</body>
+</html>

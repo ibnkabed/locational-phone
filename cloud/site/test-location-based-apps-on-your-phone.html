@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to test location-based apps on your own iPhone or Android phone | Locational Phone</title>
+<meta name="description" content="Test geofences, region-specific content, delivery and map apps on a real iPhone or Android phone by changing its location from the phone, on a timer.">
+<link rel="canonical" href="https://locational-phone.pages.dev/test-location-based-apps-on-your-phone">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://locational-phone.pages.dev/test-location-based-apps-on-your-phone">
+<meta property="og:title" content="How to test location-based apps on your own iPhone or Android phone">
+<meta property="og:description" content="Test geofences, region-specific content, delivery and map apps on a real iPhone or Android phone by changing its location from the phone, on a timer.">
+<meta property="og:image" content="https://locational-phone.pages.dev/img/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/icon.png">
+<style>:root{--bg:#0b1220;--card:#121b2e;--line:#22304d;--text:#eef3fb;--muted:#9fb0cc;--accent:#0a84ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 "Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--accent)}.wrap{max-width:780px;margin:0 auto;padding:0 22px}
+header{display:flex;align-items:center;gap:12px;padding:18px 0;border-bottom:1px solid var(--line)}
+header img{width:32px;height:32px;border-radius:8px}header a.name{font-weight:700;color:var(--text);text-decoration:none;flex:1}
+.btn{display:inline-block;border-radius:12px;background:var(--accent);color:#fff;font-weight:650;padding:12px 20px;text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.12;margin:34px 0 12px;letter-spacing:-.02em}
+h2{font-size:24px;margin:34px 0 8px}.lead{color:var(--muted);font-size:19px}
+p,li{color:#d5deec}ol li,ul li{margin:6px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:20px 0}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}
+nav.more{border-top:1px solid var(--line);margin-top:40px;padding-top:18px}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:22px 0 40px;color:var(--muted);font-size:14px}
+img.shot{width:min(100%,330px);border-radius:16px;border:1px solid var(--line);display:block;margin:20px auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img src="/img/icon.png" alt=""><a class="name" href="/">Locational Phone</a><a class="btn" href="/#get">Get it</a></header>
+<main>
+<h1>Test location-based apps on your own phone</h1>
+<p class="lead">Location features break in ways an emulator rarely shows: a geofence that fires late, a store list for the wrong country, a map that never recenters. Testing them on the phone you carry is faster when the phone itself can move.</p>
+<div class="box"><b>Works on:</b> iPhone with iOS 17.4 or later and Android 12 or later. One Locational Phone key per phone.</div>
+<h2>What you can test</h2>
+<ul>
+<li><b>Geofences:</b> set a place just outside the fence, then a place inside it, and watch the app react.</li>
+<li><b>Region-specific content:</b> pick a city in another country and open the app as a user there would.</li>
+<li><b>Delivery and ride apps:</b> check the address picker, distances and availability at a chosen spot.</li>
+<li><b>Maps and AR:</b> confirm the app follows the location the system reports.</li>
+</ul>
+<h2>A timer for every change</h2>
+<p>Choose when the change starts, from 5 seconds to 5 minutes, so you can switch to the app you are testing first. The real location comes back by itself after the time you chose, or at once with one tap.</p>
+<img class="shot" src="/img/iphone-place.png" alt="Locational on an iPhone with a place chosen and the timers" loading="lazy" width="330">
+<h2>Favorites and recent places</h2>
+<p>Star the places you test often; every place you use is kept in the recent list on the phone.</p>
+<h2>Testing from a PC instead</h2>
+<p>If you would rather set the location from Windows over Wi-Fi, with nothing installed on the phone, use <a href="https://locational-pro.pages.dev">Locational Pro</a>.</p>
+<div class="cta"><a class="btn" href="/#get">Get Locational Phone</a><a class="btn ghost" href="/#video">Watch the demo</a><a class="btn ghost" href="/#pricing">Pricing</a></div>
+<nav class="more"><b>More guides</b><ul><li><a href="/change-iphone-location-without-jailbreak">Change your iPhone&#x27;s location from the iPhone itself</a></li><li><a href="/android-mock-location-app">Use a mock location app on Android, without root</a></li><li><a href="/test-location-based-apps-on-your-phone">Test location-based apps on your own phone</a></li></ul></nav>
+</main>
+<footer>
+<p>iPhone is a trademark of Apple Inc. Android is a trademark of Google LLC. Locational Phone is not affiliated with or endorsed by Apple or Google.</p>
+<p>Free software under the GNU GPL v3. <a href="https://github.com/ibnkabed/locational-phone" style="color:inherit">Source code on GitHub</a>. Copyright (c) 2026 IbnKabed</p>
+</footer>
+</div>
+</body>
+</html>

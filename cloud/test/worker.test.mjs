@@ -149,3 +149,9 @@ test("the hidden download folder is never served directly", async () => {
     assert.equal(res.status, 404, p);
   }
 });
+
+test("the Google Search Console ownership file stays served, from every country", async () => {
+  const reply = await worker.fetch(new Request("https://lph.test/google28a9a2a5be90bbb4.html", { cf: { country: "SA" } }), { LAUNCHED: "1" }, {});
+  assert.equal(reply.status, 200);
+  assert.equal(await reply.text(), "google-site-verification: google28a9a2a5be90bbb4.html");
+});

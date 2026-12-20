@@ -209,7 +209,7 @@ async function iphoneApp(request, env) {
 }
 
 // ---------- the site ----------
-export const SITE_PAGES = [""];
+export const SITE_PAGES = ["", "change-iphone-location-without-jailbreak", "android-mock-location-app", "test-location-based-apps-on-your-phone"];
 export const isPage = (path) => !path.startsWith("/download/")
   && (path === "/" || /\.html?$/i.test(path) || !/\.[a-z0-9]+$/i.test(path.split("/").pop()));
 const DOWNLOADS = {
@@ -231,6 +231,9 @@ export default {
     }
     if (path.startsWith("/api/")) return json({ ok: false, reason: "not_found" }, 404);
     if (path === "/robots.txt") return text(launched ? `User-agent: *\nAllow: /\nSitemap: ${url.origin}/sitemap.xml\n` : "User-agent: *\nDisallow: /\n");
+    // Google Search Console ownership file (kept for good: removing it drops the verification).
+    if (path === "/google28a9a2a5be90bbb4.html") return new Response("google-site-verification: google28a9a2a5be90bbb4.html",
+      { headers: { "content-type": "text/html; charset=utf-8" } });
     if (path === "/sitemap.xml" && launched) return new Response(
       `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${SITE_PAGES.map((p) => `  <url><loc>${url.origin}/${p}</loc></url>\n`).join("")}</urlset>\n`,
       { headers: { "content-type": "application/xml; charset=utf-8" } });
