@@ -72,9 +72,8 @@ jobs:
             # mock location guide, and nothing else of the app.
             adb uninstall io.github.ibnkabed.locational || true
             adb install -r app/build/outputs/apk/staging/app-staging.apk
-            adb shell monkey -p io.github.ibnkabed.locational -c android.intent.category.LAUNCHER 1
-            sleep 8
-            adb shell uiautomator dump /sdcard/staging.xml && adb pull /sdcard/staging.xml ../staging.xml
+            # A system dialog (an emulator service not responding) can cover the app: close it and look again, up to 3 times.
+            for i in 1 2 3; do adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; adb shell monkey -p io.github.ibnkabed.locational -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 8; adb shell uiautomator dump /sdcard/staging.xml && adb pull /sdcard/staging.xml ../staging.xml; grep -q "Locational Phone" ../staging.xml && break; done
             adb shell screencap -p /sdcard/staging.png && mkdir -p ../screens && adb pull /sdcard/staging.png ../screens/staging-locked.png || true
             grep -q "Locational Phone" ../staging.xml
             grep -q "Activate" ../staging.xml
