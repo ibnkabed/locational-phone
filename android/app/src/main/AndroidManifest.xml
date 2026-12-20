@@ -31,12 +31,6 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
-        <!-- Locational Pro gives the subscription pass here by adb (am broadcast -n …/.PassReceiver). -->
-        <receiver android:name=".PassReceiver" android:exported="true">
-            <intent-filter>
-                <action android:name="io.github.ibnkabed.locational.PASS" />
-            </intent-filter>
-        </receiver>
         <service android:name=".LocationService" android:exported="false"
             android:foregroundServiceType="location" />
     </application>

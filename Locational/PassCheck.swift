@@ -2,7 +2,7 @@ import Foundation
 import CryptoKit
 
 /// The subscription pass, pure checks (Foundation and CryptoKit only: tools/passcheck compiles them on macOS in CI).
-/// A pass is `body.signature` (base64url): the body is JSON from the Locational Pro service, signed with Ed25519.
+/// A pass is `body.signature` (base64url): the body is JSON from the Locational Phone service, signed with Ed25519.
 enum PassCheck {
     struct Payload: Equatable {
         let platform: String

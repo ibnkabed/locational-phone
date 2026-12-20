@@ -578,21 +578,68 @@ private fun PlaceItem(p: Place, store: PlaceStore, onPick: (Place) -> Unit, onRe
     }
 }
 
-/** Shown instead of the app while it holds no valid subscription pass. */
+/**
+ * Shown instead of the app while it holds no valid subscription pass: the key field (the key is bound to this phone
+ * on the first entry), then the one Android step the app cannot do by itself, choosing it as the mock location app.
+ */
 @Composable
 private fun Locked(pass: PassState) {
+    val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    var checking by remember { mutableStateOf(false) }
+    var key by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var said by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().background(grouped).statusBarsPadding().padding(28.dp).testTag("locked"),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(Icons.Filled.LocationOn, null, tint = brandBlue, modifier = Modifier.size(56.dp))
         Spacer(Modifier.size(12.dp))
-        Text("Locational Pro", fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
+        Text("Locational Phone", fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
         Spacer(Modifier.size(8.dp))
-        Text(Pass.explain(pass), fontSize = 15.sp, color = secondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        Spacer(Modifier.size(20.dp))
-        Button({ checking = true; scope.launch { Pass.renewIfDue(); checking = false } }, enabled = !checking) {
-            Text(if (checking) "Checking…" else "Check now")
+        Text(said.ifEmpty { Pass.explain(pass) }, fontSize = 15.sp, color = secondary,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.testTag("locked-text"))
+        Spacer(Modifier.size(18.dp))
+        OutlinedTextField(key, { key = it.uppercase().filter { c -> c.isLetterOrDigit() || c == '-' }.take(60) },
+            label = { Text("Your key") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("key"),
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false))
+        Spacer(Modifier.size(12.dp))
+        Button({
+            busy = true
+            scope.launch {
+                val reason = Pass.activate(key)
+                said = if (reason.isEmpty()) "" else Pass.explain(reason)
+                busy = false
+            }
+        }, enabled = !busy && key.isNotBlank(), modifier = Modifier.fillMaxWidth().testTag("activate")) {
+            Text(if (busy) "Checking…" else "Activate")
+        }
+        TextButton({ try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+            android.net.Uri.parse(Pass.BUY_PAGE))) } catch (_: Exception) {} }) { Text("Get a key: \$5 a month") }
+        if (pass.reason.isNotEmpty() && pass.reason != "license_needed") {
+            TextButton({ busy = true; scope.launch { Pass.renewIfDue(); busy = false } }, enabled = !busy) { Text("Check again") }
+        }
+        Spacer(Modifier.size(18.dp))
+        MockGuide()
+    }
+}
+
+/** The step only the user can do: Developer options › Select mock location app › Locational. */
+@Composable
+private fun MockGuide() {
+    val ctx = LocalContext.current
+    var ready by remember { mutableStateOf(Engine.canMock()) }
+    Column(Modifier.fillMaxWidth().background(card, RoundedCornerShape(10.dp)).padding(12.dp).testTag("mock-guide"),
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Mock location app", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+            Text(if (ready) "Locational ✓" else "Not chosen yet", color = if (ready) Color(0xFF34C759) else Color(0xFFFF9500))
+        }
+        if (!ready) {
+            Text("1. Settings › About phone › tap «Build number» seven times.\n" +
+                "2. Developer options › «Select mock location app» › Locational.", fontSize = 13.5.sp, color = secondary)
+            Row {
+                TextButton({ try { ctx.startActivity(Engine.developerOptions()) } catch (_: Exception) {} }) { Text("Open Developer options") }
+                TextButton({ ready = Engine.canMock() }) { Text("Check") }
+            }
         }
     }
 }

@@ -7,3 +7,12 @@
 pairing.plist
 *.mobiledevicepairing
 /exports/
+
+# Locational Phone service: secrets and generated files
+/cloud/.secrets.local.json
+/cloud/site/_worker.js/
+/cloud/site/_dl/
+/cloud/node_modules/
+/cloud/.wrangler/
+/windows/core/target/
+/windows/seed/

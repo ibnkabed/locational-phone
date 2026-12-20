@@ -31,7 +31,7 @@ struct SettingsView: View {
                     }
                     Button(pairingReady ? "Replace the pairing file" : "Import a pairing file") { importing = true }
                     if !importError.isEmpty { Text(importError).font(.footnote).foregroundStyle(.red) }
-                    Text("Locational Pro puts it inside the app when it installs it. If the phone’s passcode changes or Trust is removed, install the app again from Locational Pro.")
+                    Text("Locational Phone for Windows puts it inside the app when it installs it. If the phone’s passcode changes or Trust is removed, install the app again from Locational Phone for Windows.")
                         .font(.footnote).foregroundStyle(.secondary)
                 } header: { Text("Pairing") }
 

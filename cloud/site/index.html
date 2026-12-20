@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locational Phone — change your iPhone or Android location from the phone itself</title>
+<meta name="description" content="An app for iPhone and Android that changes the phone's location from the phone itself. Android: download the APK. iPhone: install it once from Windows. $5 a month.">
+<link rel="canonical" href="https://locational-phone.pages.dev/">
+<link rel="icon" href="img/icon.png">
+<style>
+:root { --bg: #0b1220; --card: #121b2e; --line: #22304d; --text: #eef3fb; --muted: #9fb0cc; --accent: #0a84ff; --ok: #34c759; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+a { color: var(--accent); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
+header.nav { display: flex; align-items: center; gap: 12px; padding: 18px 0; }
+header.nav img { width: 36px; height: 36px; border-radius: 9px; }
+header.nav .name { font-weight: 700; font-size: 19px; flex: 1; }
+header.nav .name b { color: var(--accent); }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: inherit; font-weight: 650;
+  padding: 13px 22px; text-decoration: none; cursor: pointer; }
+.btn:hover { filter: brightness(1.12); }
+.btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+.btn.small { padding: 8px 14px; font-size: 15px; border-radius: 10px; }
+.hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; padding: 46px 0 30px; }
+.tag { display: inline-block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 700;
+  border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.08; margin: 16px 0 14px; letter-spacing: -.02em; }
+h2 { font-size: 30px; margin: 0 0 8px; letter-spacing: -.01em; }
+.lead { color: var(--muted); font-size: 19px; margin: 0 0 24px; max-width: 34em; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.note { color: var(--muted); font-size: 14px; margin-top: 12px; }
+.compat { margin-top: 18px; padding: 12px 16px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; display: inline-block; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.compat b { color: #eef3fb; font-size: 17px; }
+.phone { justify-self: center; width: 250px; height: 510px; border-radius: 44px; border: 10px solid #1c2740; background: #0f1a2e;
+  box-shadow: 0 30px 80px rgba(0,0,0,.55); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; position: relative; }
+.phone::before { content: ""; position: absolute; top: 12px; width: 84px; height: 22px; border-radius: 12px; background: #1c2740; }
+.phone img { width: 108px; height: 108px; border-radius: 26px; box-shadow: 0 16px 40px rgba(10,132,255,.35); }
+.phone span { font-weight: 650; font-size: 18px; }
+section { padding: 46px 0; border-top: 1px solid var(--line); scroll-margin-top: 10px; }
+.sub { color: var(--muted); margin: 0 0 26px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.card h3 { margin: 0 0 6px; font-size: 18px; }
+.card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.os { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; }
+.os.android { color: #34A853; } .os.iphone { color: var(--accent); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cols .card { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 10px; }
+.cols .card:target { border-color: var(--accent); }
+.cols h3 { font-size: 22px; margin: 0; }
+.badge { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 10px 16px; border-radius: 14px;
+  text-decoration: none; color: #fff; font-weight: 650; transition: filter .2s, transform .2s; }
+.badge:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.badge .ic { flex: none; width: 38px; height: 38px; display: grid; place-items: center; }
+.badge .ic svg { width: 30px; height: 30px; fill: currentColor; }
+.badge .ic img { width: 38px; height: 38px; border-radius: 10px; box-shadow: 0 0 0 2px rgba(255,255,255,.9); }
+.badge .tx { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
+.badge .tx small { font-size: 12.5px; font-weight: 500; opacity: .85; letter-spacing: .02em; }
+.badge .tx span { font-size: 19px; letter-spacing: -.01em; }
+.badge.android { background: #34A853; }
+.badge.win { background: var(--accent); }
+.badge.inline { width: auto; display: inline-flex; }
+.dl-step { display: flex; gap: 10px; align-items: flex-start; color: var(--muted); font-size: 15.5px; }
+.dl-step b { flex: none; display: inline-flex; width: 24px; height: 24px; border-radius: 50%; align-items: center; justify-content: center;
+  background: var(--line); color: var(--text); font-size: 13px; margin-top: 2px; }
+.renew { border-top: 1px solid var(--line); padding-top: 12px; color: var(--muted); font-size: 14.5px; margin-top: auto; }
+.renew strong { color: var(--text); }
+.price { display: grid; grid-template-columns: 1fr; max-width: 520px; }
+.price .card { border-color: var(--accent); }
+.amount { font-size: 44px; font-weight: 750; letter-spacing: -.02em; }
+.amount small { font-size: 17px; color: var(--muted); font-weight: 500; }
+ul.ticks { list-style: none; padding: 0; margin: 14px 0 20px; }
+ul.ticks li { padding-left: 26px; position: relative; margin: 6px 0; color: var(--muted); }
+ul.ticks li::before { content: "✓"; position: absolute; left: 0; color: var(--ok); font-weight: 700; }
+.other { display: flex; gap: 20px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+.other img { width: 64px; height: 64px; border-radius: 15px; flex: none; }
+.other h3 { margin: 0 0 4px; font-size: 19px; }
+.other p { margin: 0; color: var(--muted); font-size: 15.5px; }
+.other .btn { flex: none; margin-left: auto; }
+.req { columns: 2; column-gap: 40px; color: var(--muted); padding-left: 20px; }
+.req li { margin-bottom: 8px; break-inside: avoid; }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; }
+summary { cursor: pointer; font-weight: 650; }
+details p { color: var(--muted); margin: 10px 0 2px; }
+footer { border-top: 1px solid var(--line); padding: 28px 0 46px; color: var(--muted); font-size: 14px; }
+footer p { margin: 6px 0; }
+@media (max-width: 860px) {
+  .hero, .cols, .grid { grid-template-columns: 1fr; } .req { columns: 1; }
+  .other { flex-direction: column; align-items: flex-start; } .other .btn { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="nav">
+    <img src="img/icon.png" alt="">
+    <div class="name">Locational <b>Phone</b></div>
+    <a class="btn small ghost" href="#pricing">Pricing</a>
+    <a class="btn small" href="#get">Get the app</a>
+  </header>
+
+  <div class="hero">
+    <div>
+      <span class="tag">iPhone &amp; Android · On the phone itself</span>
+      <h1>Change your location from the phone itself.</h1>
+      <p class="lead">Locational Phone is an app for your iPhone or Android phone. Pick a place on the map, set when the change starts and when the real location comes back, and the whole phone moves there. No PC needed to change the location.</p>
+      <div class="cta">
+        <a class="badge android inline" href="#android"><span class="ic"><svg viewBox="0 5.4 24 13.6"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg></span><span class="tx"><small>For Android</small><span>Get the APK</span></span></a>
+        <a class="badge win inline" href="#iphone"><span class="ic"><svg viewBox="2.9 0 18.4 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.960-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></span><span class="tx"><small>For iPhone</small><span>Install from Windows</span></span></a>
+      </div>
+      <p class="note">$5 a month. One key works on one phone. No jailbreak, no root.</p>
+      <p class="compat"><b>iPhone: iOS 17.4 or later</b> · iPhone XS, XR and every newer iPhone<br><b>Android: Android 12 or later</b></p>
+    </div>
+    <div class="phone"><img src="img/icon.png" alt=""><span>Locational</span></div>
+  </div>
+
+  <section id="video">
+    <h2>See it work</h2>
+    <p class="sub">Pick a place, press start, and every app on the phone sees the new location.</p>
+    <div class="card" style="aspect-ratio:16/9;display:grid;place-items:center;color:var(--muted)">The demo video of the phone apps goes here (unlisted on YouTube).</div>
+  </section>
+
+  <section id="get">
+    <h2>Get the app</h2>
+    <p class="sub">Android installs it straight from this page. iPhone needs a Windows PC once, to install it with your Apple Account.</p>
+    <div class="cols">
+      <div class="card" id="android">
+        <span class="os android">Android</span>
+        <h3>Locational for Android</h3>
+        <a class="badge android" href="/download/Locational.apk"><span class="ic"><svg viewBox="0 5.4 24 13.6"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg></span><span class="tx"><small>Download for Android</small><span>APK file</span></span></a>
+        <div class="dl-step"><b>1</b><span>Open this page on the phone, download the APK and install it. Android asks once to allow installs from your browser.</span></div>
+        <div class="dl-step"><b>2</b><span>In Developer options, choose <em>Select mock location app</em> › Locational. The app shows you the way.</span></div>
+        <div class="dl-step"><b>3</b><span>Open Locational and enter your key.</span></div>
+        <p class="renew"><strong>No PC at all.</strong> The app renews itself over the internet while your subscription is active.</p>
+      </div>
+      <div class="card" id="iphone">
+        <span class="os iphone">iPhone</span>
+        <h3>Locational for iPhone</h3>
+        <a class="badge win" href="/download/LocationalPhone-Setup.exe"><span class="ic"><img src="img/icon.png" alt=""></span><span class="tx"><small>Step 1 · install once on Windows</small><span>Locational Phone for Windows</span></span></a>
+        <div class="dl-step"><b>2</b><span>Connect the iPhone by cable, tap Trust, and sign in with your Apple Account (a free one is enough).</span></div>
+        <div class="dl-step"><b>3</b><span>Enter your key and press Install. The app is on your iPhone.</span></div>
+        <p class="renew"><strong>Changes the location without the PC.</strong> Apple lets such an app run only for a few days, so Locational Phone for Windows renews it every 3 days when the iPhone is on the same Wi-Fi or plugged in.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What it does</h2>
+    <p class="sub">Made for testing location-based apps on your own phone.</p>
+    <div class="grid">
+      <div class="card"><h3>System-wide location</h3><p>Every app on the phone sees the place you picked, the maps, the browser and your own apps.</p></div>
+      <div class="card"><h3>Start and return on time</h3><p>Set when the change starts and when the real location comes back, from seconds to minutes.</p></div>
+      <div class="card"><h3>Away from the PC</h3><p>Everything happens on the phone. Take it with you and change the location anywhere.</p></div>
+      <div class="card"><h3>Search, paste, tap</h3><p>Search a place by name, paste coordinates or a maps link, or tap anywhere on the map.</p></div>
+      <div class="card"><h3>Favorites</h3><p>The places you use are kept on the phone. Star the ones you test most.</p></div>
+      <div class="card"><h3>One-tap restore</h3><p>One button brings the real location back at once.</p></div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <h2>Pricing</h2>
+    <p class="sub">One plan, iPhone or Android.</p>
+    <div class="price">
+      <div class="card">
+        <h3>Locational Phone</h3>
+        <div class="amount">$5 <small>/ month</small></div>
+        <ul class="ticks"><li>The app for iPhone or Android</li><li>One key works on one phone</li><li>Key shown right after payment and in your receipt</li><li>Cancel any time; it runs to the end of the paid month</li></ul>
+        <a class="btn" id="buy" href="#pricing">Subscribe</a>
+        <p class="note">Secure checkout by Gumroad: cards and PayPal. There is no free trial for the phone app.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="other">
+      <img src="img/pro-icon.png" alt="">
+      <div>
+        <h3>Prefer to change the location from your PC?</h3>
+        <p>Locational Pro does it from Windows over Wi-Fi, with nothing installed on the phone, and has a free hour to try.</p>
+      </div>
+      <a class="btn ghost" href="https://locational-pro.pages.dev/">Locational Pro</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Requirements</h2>
+    <ul class="req">
+      <li>Android: Android 12 or later, with Developer options turned on</li>
+      <li>iPhone: iOS 17.4 or later (iPhone XS, XR and every newer iPhone) with Developer Mode turned on</li>
+      <li>iPhone: a Windows 10 or 11 PC (64-bit) with the Apple Devices app (free, Microsoft Store), and an Apple Account</li>
+      <li>An internet connection on the phone, so the app can check your subscription</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <details><summary>Why does iPhone need a PC and Android doesn't?</summary><p>Android installs an app file directly. An iPhone accepts an app from outside the App Store only when it is signed with an Apple Account, and that signature lasts only a few days, so the Windows tool installs it and renews it. Changing the location never needs the PC.</p></details>
+    <details><summary>Android says the app is from an unknown source</summary><p>The first time, Android asks you to allow your browser to install apps. Allow it once, then install.</p></details>
+    <details><summary>Can I use my key on a second phone?</summary><p>No. A key is bound to the first phone it is entered on and cannot be moved.</p></details>
+    <details><summary>What happens when I cancel?</summary><p>The app keeps working until the end of the month you paid for. After that it stops changing the location within 3 days.</p></details>
+    <details><summary>Windows says “Windows protected your PC” when I run the installer</summary><p>Locational Phone for Windows is new, so Windows SmartScreen does not know it yet. Click “More info”, then “Run anyway”.</p></details>
+    <details><summary>Is my location or my phone's identity sent anywhere?</summary><p>No. The places you pick stay on the phone. The service only receives an anonymous hash of the phone, to bind your key to it.</p></details>
+    <details><summary>Where is it available?</summary><p>Locational Phone is not offered in some countries. If it is not available in yours, this site tells you so before any payment.</p></details>
+  </section>
+
+  <footer>
+    <p><b>Developer tool.</b> Locational Phone is made for testing your own apps on devices you own. You are responsible for following the terms of the apps and services you use it with.</p>
+    <p>iPhone is a trademark of Apple Inc. Android is a trademark of Google LLC. Locational Phone is not affiliated with or endorsed by Apple or Google.</p>
+    <p>Source code on GitHub: <a href="https://github.com/ibnkabed/locational-phone" style="color:inherit">github.com/ibnkabed/locational-phone</a>.</p>
+    <p>Copyright (c) 2026 IbnKabed</p>
+  </footer>
+</div>
+</body>
+</html>

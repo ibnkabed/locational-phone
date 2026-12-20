@@ -1,5 +1,5 @@
-# Builds the iPhone app unsigned (Locational Pro signs it on the user's PC). No pairing record and no subscription pass
-# is ever on GitHub: Locational Pro adds both to the IPA on the PC.
+# Builds the iPhone app unsigned (Locational Phone for Windows signs it on the user's PC). No pairing record and no subscription pass
+# is ever on GitHub: Locational Phone for Windows adds both to the IPA on the PC.
 name: Build IPA
 
 on:

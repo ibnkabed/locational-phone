@@ -1,18 +1,19 @@
 import Foundation
 import SwiftUI
 
-/// Locational comes with a Locational Pro subscription: it changes the location only while it holds a pass from the
-/// Locational Pro service, signed and valid 3 days. Locational Pro puts the first one inside the app (pass.txt in the
-/// bundle) when it signs and installs it; the app renews it online by itself about once a day. Once the subscription
-/// ends the service refuses, and the app stops within the pass's 3 days (and Apple's 7-day signature ends too).
+/// Locational is the Locational Phone subscription: it changes the location only while it holds a pass from the
+/// Locational Phone service, signed and valid 3 days. Locational Phone for Windows enters the key, binds it to this
+/// iPhone and puts the first pass inside the app (pass.txt in the bundle) when it signs and installs it; the app renews
+/// it online by itself about once a day. Once the subscription ends the service refuses, and the app stops within the
+/// pass's 3 days (and Apple's 7-day signature ends too).
 /// Debug builds (the simulator UI test) need no pass.
 @MainActor
 final class Pass: ObservableObject {
     static let shared = Pass()
-    static let service = "https://locational-pro.pages.dev"
-    private static let publicKey = Data(base64Encoded: "TYADvmvsiacvOuUvtzw25aT0g7EA69NV0LE5y4jg4r0=")!
+    static let service = "https://locational-phone.pages.dev"
+    private static let publicKey = Data(base64Encoded: "ixSd0JaiVCXn2eE/gEQ04yypOe8+bm95BoY2iK/mKOw=")!
     private static let renewAfter: Int64 = 20 * 3600
-    private static let definite: Set<String> = ["key_invalid", "key_other_machine", "sub_inactive", "region", "license_needed"]
+    private static let definite: Set<String> = ["key_invalid", "key_other_phone", "sub_inactive", "license_needed"]
     #if DEBUG
     static let required = false
     #else
@@ -72,7 +73,7 @@ final class Pass: ObservableObject {
     func renewIfDue() async {
         guard Self.required, let token = defaults.string(forKey: "pass.token") else { return }
         if let p = held, check(), now() / 1000 - p.iat < Self.renewAfter { return }
-        var request = URLRequest(url: URL(string: Self.service + "/api/phone-pass")!)
+        var request = URLRequest(url: URL(string: Self.service + "/api/pass")!)
         request.httpMethod = "POST"
         request.timeoutInterval = 20
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -96,10 +97,9 @@ final class Pass: ObservableObject {
 
     var explanation: String {
         switch reason {
-        case "sub_inactive": return "Your Locational Pro subscription has ended, so Locational has stopped. Renew it, then install the app again from Locational Pro."
-        case "key_invalid", "key_other_machine", "license_needed": return "This Locational Pro license is not valid. Install the app from Locational Pro with an active subscription."
-        case "region": return "Locational is not available in your region."
-        default: return "Locational works with a Locational Pro subscription. Connect the phone to the internet to renew its pass, or install it from Locational Pro on your PC."
+        case "sub_inactive": return "Your Locational Phone subscription has ended, so Locational has stopped. Renew it, then install the app again from Locational Phone for Windows."
+        case "key_invalid", "key_other_phone", "license_needed": return "This Locational Phone key is not valid. Install the app from Locational Phone for Windows with an active key."
+        default: return "Locational works with a Locational Phone subscription. Connect the iPhone to the internet to renew its pass, or install it again from Locational Phone for Windows."
         }
     }
 }
@@ -112,7 +112,7 @@ struct LockedView: View {
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: "location.circle.fill").font(.system(size: 56)).foregroundStyle(brandBlue)
-            Text("Locational Pro").font(.title2.weight(.semibold))
+            Text("Locational Phone").font(.title2.weight(.semibold))
             Text(pass.explanation).multilineTextAlignment(.center).foregroundStyle(.secondary)
             Button(checking ? "Checking…" : "Check now") {
                 checking = true

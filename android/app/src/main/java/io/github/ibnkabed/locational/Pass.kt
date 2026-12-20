@@ -1,9 +1,9 @@
 package io.github.ibnkabed.locational
 
-import android.content.BroadcastReceiver
+import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
 import android.os.SystemClock
+import android.provider.Settings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,12 +12,14 @@ import org.bouncycastle.crypto.params.Ed25519PublicKeyParameters
 import org.bouncycastle.crypto.signers.Ed25519Signer
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 import java.util.Base64
 
 /**
- * The subscription pass. Locational comes with a Locational Pro subscription: it changes the location only while it
- * holds a pass from the Locational Pro service — signed (Ed25519) and valid 3 days. Locational Pro gives the first
- * one when it installs the app (an adb broadcast to [PassReceiver]); the app renews it online by itself about once a
+ * The subscription pass. Locational (the Locational Phone subscription) changes the location only while it holds a
+ * pass from the Locational Phone service — signed (Ed25519) and valid 3 days. The first one comes when the user
+ * enters the key in the app ([activate]); the key is bound to this phone (an anonymous hash of its Android id) and
+ * travels inside the pass sealed, so the app never keeps it. The app renews the pass online by itself about once a
  * day. Once the subscription ends the service refuses, and the app stops within the pass's 3 days.
  * The phone's clock cannot be turned back to stretch a pass: the time used never goes below the latest time seen
  * (the service's time included), and it keeps counting with the phone's uptime clock.
@@ -57,11 +59,12 @@ object PassCheck {
 }
 
 object Pass {
-    const val SERVICE = "https://locational-pro.pages.dev"
-    private val PUBLIC_KEY: ByteArray = Base64.getDecoder().decode("TYADvmvsiacvOuUvtzw25aT0g7EA69NV0LE5y4jg4r0=")
+    const val SERVICE = "https://locational-phone.pages.dev"
+    const val BUY_PAGE = "https://locational-phone.pages.dev/#pricing"
+    private val PUBLIC_KEY: ByteArray = Base64.getDecoder().decode("ixSd0JaiVCXn2eE/gEQ04yypOe8+bm95BoY2iK/mKOw=")
     private const val RENEW_AFTER_S = 20 * 3600L
     /** The service's refusals that mean «no subscription»: the pass is dropped at once. */
-    private val DEFINITE = setOf("key_invalid", "key_other_machine", "sub_inactive", "region", "license_needed")
+    private val DEFINITE = setOf("key_invalid", "key_other_phone", "sub_inactive", "license_needed")
 
     private lateinit var app: Context
     private val _state = MutableStateFlow(PassState(ok = !BuildConfig.REQUIRE_PASS))
@@ -91,7 +94,41 @@ object Pass {
         return ok
     }
 
-    /** Takes a pass given by Locational Pro (or the service), if it is genuine and not older than the one held. */
+    /** This phone's anonymous id for the service: a hash of its Android id (stable across reinstalls of this app). */
+    @SuppressLint("HardwareIds")
+    fun phoneHash(): String {
+        val id = Settings.Secure.getString(app.contentResolver, Settings.Secure.ANDROID_ID) ?: "unknown"
+        return MessageDigest.getInstance("SHA-256").digest("lphone-android:$id".toByteArray())
+            .joinToString("") { "%02x".format(it) }
+    }
+
+    /** Enters the key: the service binds it to this phone and answers with the first pass. Returns "" or the reason. */
+    suspend fun activate(key: String): String = withContext(Dispatchers.IO) {
+        val clean = key.trim()
+        if (clean.isEmpty()) return@withContext "license_needed"
+        val body = "{\"phone\":\"${phoneHash()}\",\"platform\":\"android\",\"version\":\"${BuildConfig.VERSION_NAME}\"," +
+            "\"key\":\"${clean.replace("\\", "").replace("\"", "")}\"}"
+        val reply = post("/api/activate", body) ?: return@withContext "offline"
+        val fresh = PassCheck.replyField(reply.second, "pass")
+        val reason = if (reply.first in 200..299 && fresh != null && accept(fresh)) "" else
+            PassCheck.replyField(reply.second, "reason") ?: "offline"
+        withContext(Dispatchers.Main) { check() }
+        reason
+    }
+
+    private fun post(path: String, body: String): Pair<Int, String>? = try {
+        val c = URL("$SERVICE$path").openConnection() as HttpURLConnection
+        c.requestMethod = "POST"
+        c.connectTimeout = 15000
+        c.readTimeout = 20000
+        c.doOutput = true
+        c.setRequestProperty("Content-Type", "application/json")
+        c.outputStream.use { it.write(body.toByteArray()) }
+        val code = c.responseCode
+        code to ((if (code in 200..299) c.inputStream else c.errorStream)?.use { it.readBytes().decodeToString() } ?: "")
+    } catch (_: Exception) { null }
+
+    /** Takes a pass from the service, if it is genuine and not older than the one held. */
     fun accept(token: String): Boolean {
         val payload = PassCheck.read(token, PUBLIC_KEY) ?: return false
         if (payload.platform != "android") return false
@@ -113,16 +150,7 @@ object Pass {
     }
 
     private suspend fun renew(token: String) = withContext(Dispatchers.IO) {
-        try {
-            val c = URL("$SERVICE/api/phone-pass").openConnection() as HttpURLConnection
-            c.requestMethod = "POST"
-            c.connectTimeout = 15000
-            c.readTimeout = 20000
-            c.doOutput = true
-            c.setRequestProperty("Content-Type", "application/json")
-            c.outputStream.use { it.write("{\"pass\":\"$token\"}".toByteArray()) }
-            val code = c.responseCode
-            val body = (if (code in 200..299) c.inputStream else c.errorStream)?.use { it.readBytes().decodeToString() } ?: ""
+        post("/api/pass", "{\"pass\":\"$token\"}")?.let { (code, body) ->
             PassCheck.replyField(body, "now")?.toLongOrNull()?.let { server ->
                 prefs.edit().putLong("seen", maxOf(prefs.getLong("seen", 0), server * 1000)).apply()
             }
@@ -131,25 +159,22 @@ object Pass {
             when {
                 code in 200..299 && fresh != null -> accept(fresh)
                 reason in DEFINITE || code == 401 -> prefs.edit().remove("token").putString("reason", reason.ifEmpty { "key_invalid" }).apply()
+                else -> {}
             }
-        } catch (_: Exception) {
-            // offline: the pass held stays valid until its end
-        }
+        }   // offline: the pass held stays valid until its end
         withContext(Dispatchers.Main) { check() }
     }
 
-    fun explain(s: PassState): String = when (s.reason) {
-        "sub_inactive" -> "Your Locational Pro subscription has ended, so Locational has stopped. Renew it, then install the app again from Locational Pro."
-        "key_invalid", "key_other_machine", "license_needed" -> "This Locational Pro license is not valid. Install the app from Locational Pro with an active subscription."
-        "region" -> "Locational is not available in your region."
-        else -> "Locational works with a Locational Pro subscription. Connect the phone to the internet to renew its pass, or install it from Locational Pro on your PC."
-    }
-}
+    fun explain(s: PassState): String = explain(s.reason)
 
-/** Locational Pro's adb broadcast with a fresh pass; the pass is taken only if its signature is right. */
-class PassReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        Pass.init(context)
-        intent.getStringExtra("pass")?.let { Pass.accept(it) }
+    fun explain(reason: String): String = when (reason) {
+        "sub_inactive" -> "This subscription has ended, so Locational has stopped. Renew it, then enter the key again."
+        "key_invalid" -> "This key is not valid. Check it and try again."
+        "key_other_phone" -> "This key is already used on another phone. A key works on one phone only."
+        "too_many_tries" -> "Too many wrong keys. Wait an hour, then try again."
+        "update_required" -> "This version is no longer supported. Download the latest one from locational-phone.pages.dev."
+        "offline" -> "No connection to the service. Check the internet and try again."
+        "license_needed" -> "Enter your Locational Phone key."
+        else -> "Locational works with a Locational Phone subscription. Enter your key to start."
     }
 }

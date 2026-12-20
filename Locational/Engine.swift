@@ -315,7 +315,7 @@ final class Engine: ObservableObject {
             return text + "\nUnlock the phone, then try again."
         }
         if lower.contains("invalidhostid") || lower.contains("pairing") || lower.contains("ssl") || lower.contains("tls") {
-            return text + "\nThe pairing is no longer valid (the passcode changed or Trust was removed): install the app again from Locational Pro."
+            return text + "\nThe pairing is no longer valid (the passcode changed or Trust was removed): install the app again from Locational Phone for Windows."
         }
         if lower.contains("developer mode") || lower.contains("developermode") {
             return text + "\nTurn on Developer Mode: Settings → Privacy & Security → Developer Mode."
