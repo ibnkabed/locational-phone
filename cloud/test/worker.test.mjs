@@ -141,3 +141,11 @@ test("before launch only the preview link opens the site; Saudi Arabia gets no p
   assert.equal((await worker.fetch(sa("/download/Locational.apk"), live, {})).status, 200);
   assert.equal(isPage("/download/Locational.apk"), false);
 });
+
+test("the hidden download folder is never served directly", async () => {
+  const env = await makeEnv({ LAUNCHED: "1" });
+  for (const p of ["/_dl/ipa/i.000.part", "/_dl/ipa/manifest.json", "/_dl/apk/a.000.part"]) {
+    const res = await worker.fetch(new Request("https://x.test" + p), env);
+    assert.equal(res.status, 404, p);
+  }
+});

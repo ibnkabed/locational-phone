@@ -35,6 +35,14 @@ jobs:
           ./gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest assembleStaging --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/Locational-debug.apk"
 
+      # The runner's free disk fell below what the emulator's data partition needs (2026-12-20: 7.19 GB free,
+      # 7.37 GB needed): drop toolchains this job never uses, and give the emulator a smaller disk.
+      - name: Free disk space for the emulator
+        working-directory: .
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h / | tail -1
+
       - name: Enable KVM for the emulator
         working-directory: .
         run: |
@@ -49,6 +57,7 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_7
+          disk-size: 4096M
           disable-animations: true
           working-directory: android
           script: |

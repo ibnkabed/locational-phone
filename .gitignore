@@ -16,3 +16,6 @@ pairing.plist
 /cloud/.wrangler/
 /windows/core/target/
 /windows/seed/
+/windows/dist/
+/windows/build/
+__pycache__/

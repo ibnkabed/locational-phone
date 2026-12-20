@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="lphone" content="{{SECRET}}">
+<title>Locational Phone</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="top">
+  <div class="brand"><img src="/static/icon.png" width="20" height="20" alt="" style="border-radius:5px">Locational Phone</div>
+  <button class="x" id="hide" title="Hide">✕</button>
+</div>
+<main id="main"></main>
+<div id="msg" class="msg"></div>
+<div class="foot"><a id="buy">Get a key</a><a id="help">Help</a></div>
+
+<div id="ask" class="ask" hidden>
+  <div class="askbox">
+    <p id="asktext"></p>
+    <input id="askinput" type="text" hidden>
+    <div class="askrow"><button id="askno" class="sq wide-btn">Cancel</button><button id="askyes" class="go">OK</button></div>
+  </div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
