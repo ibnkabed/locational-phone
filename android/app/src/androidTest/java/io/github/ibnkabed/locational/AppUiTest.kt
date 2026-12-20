@@ -39,9 +39,29 @@ class AppUiTest {
 
     private fun shell(cmd: String) = inst.uiAutomation.executeShellCommand(cmd).close()
 
+    // An emulator service's "isn't responding" box can cover the app (not the app's fault): press its "Wait".
+    private fun pressWaitOnSystemBox() = runCatching {
+        val ua = inst.uiAutomation
+        ua.serviceInfo = ua.serviceInfo.apply {
+            flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+        }
+        repeat(3) {
+            val waits = ua.windows.mapNotNull { it.root }
+                .filter { it.findAccessibilityNodeInfosByText("isn't responding").isNotEmpty() }
+                .flatMap { it.findAccessibilityNodeInfosByText("Wait") }
+            if (waits.isEmpty()) return@runCatching
+            waits.forEach { n ->
+                var c: android.view.accessibility.AccessibilityNodeInfo? = n
+                while (c != null && !c.isClickable) c = c.parent
+                c?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
+            }
+            Thread.sleep(1000)
+        }
+    }
+
     private fun shot(name: String) {
         rule.waitForIdle()
-        shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS") // an emulator service's "not responding" box
+        pressWaitOnSystemBox()
         Thread.sleep(800)
         val bmp = inst.uiAutomation.takeScreenshot() ?: return
         val dir = File(inst.targetContext.getExternalFilesDir(null), "uitest").apply { mkdirs() }
