@@ -41,6 +41,7 @@ class AppUiTest {
 
     private fun shot(name: String) {
         rule.waitForIdle()
+        shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS") // an emulator service's "not responding" box
         Thread.sleep(800)
         val bmp = inst.uiAutomation.takeScreenshot() ?: return
         val dir = File(inst.targetContext.getExternalFilesDir(null), "uitest").apply { mkdirs() }

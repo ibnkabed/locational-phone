@@ -64,6 +64,7 @@ jobs:
             adb shell settings put system screen_off_timeout 1800000
             adb shell settings put global hide_error_dialogs 1
             adb emu geo fix 46.6753 24.7136
+            adb shell pm disable-user --user 0 com.google.android.googlesdksetup || true
             ./gradlew connectedDebugAndroidTest --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true || touch ../failed
             adb logcat -d -t 400 > ../logcat.txt || true
             mkdir -p ../screens && adb pull /sdcard/Android/data/io.github.ibnkabed.locational/files/uitest ../screens || true
