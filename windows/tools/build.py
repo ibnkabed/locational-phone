@@ -89,7 +89,25 @@ def iphone_app() -> bytes:
     return data
 
 
+def mac_dmg() -> bytes:
+    """Locational Phone for Mac, from the latest successful mac.yml run (built and checked on a macOS runner)."""
+    work = WORK / "mac"
+    shutil.rmtree(work, ignore_errors=True)
+    run = json.loads(subprocess.run(["gh", "run", "list", "--workflow", "mac.yml", "--status", "success", "-L", "1",
+                                     "--json", "databaseId"], capture_output=True, text=True, check=True, cwd=REPO).stdout)
+    if not run:
+        raise SystemExit("No successful Mac build yet.")
+    subprocess.run(["gh", "run", "download", str(run[0]["databaseId"]), "-n", "LocationalPhone-Mac", "-D", str(work)],
+                   check=True, cwd=REPO)
+    return (work / "LocationalPhone-Mac.dmg").read_bytes()
+
+
+def build_mac_site() -> None:
+    print(json.dumps(cut(mac_dmg(), "LocationalPhone-Mac.dmg", SITE_DL / "dmg", "dmg") | {"version": version()}, indent=2))
+
+
 def build_site() -> None:
+    build_mac_site()
     out = {"setup": cut(SETUP.read_bytes(), SETUP.name, SITE_DL / "setup", "setup") | {"version": version()},
            "ipa": cut(iphone_app(), "Locational.ipa", SITE_DL / "ipa", "ipa")}
     apk = REPO / "android" / "app" / "build" / "outputs" / "apk" / "release" / "app-release.apk"
@@ -108,3 +126,5 @@ if __name__ == "__main__":
         build_setup()
     if step in ("site", "all"):
         build_site()
+    if step == "mac-site":          # only the Mac download, after a new mac.yml run
+        build_mac_site()

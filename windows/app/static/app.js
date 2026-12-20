@@ -140,5 +140,6 @@ document.addEventListener("click", async (e) => {
   }
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("ask").hidden) api("/api/window/hide", {}).catch(() => {}); });
+if (/Mac/.test(navigator.platform)) $("hide").hidden = true;   // a Mac window has its own close button
 refresh();
 setInterval(() => { if (!working && !form) refresh(); }, 5000);
