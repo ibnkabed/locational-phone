@@ -72,6 +72,7 @@ class AppUiTest {
     fun walkThrough() {
         shell("appops set $pkg android:mock_location deny")
         waitFor("Ready")
+        Thread.sleep(5000) // map tiles
         shot("01-start")
 
         rule.onNodeWithTag("search").performTextInput("48.858370, 2.294481")
