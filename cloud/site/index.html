@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Locational Phone — change your iPhone or Android location from the phone itself</title>
+<meta property="og:image" content="https://locational-phone.pages.dev/img/poster.jpg">
 <meta name="description" content="An app for iPhone and Android that changes the phone's location from the phone itself. Android: download the APK. iPhone: install it once from Windows. $5 a month.">
 <link rel="canonical" href="https://locational-phone.pages.dev/">
 <link rel="icon" href="img/icon.png">
@@ -39,6 +40,7 @@ h2 { font-size: 30px; margin: 0 0 8px; letter-spacing: -.01em; }
 .phone img { width: 108px; height: 108px; border-radius: 26px; box-shadow: 0 16px 40px rgba(10,132,255,.35); }
 .phone span { font-weight: 650; font-size: 18px; }
 section { padding: 46px 0; border-top: 1px solid var(--line); scroll-margin-top: 10px; }
+video { width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #000; display: block; }
 .sub { color: var(--muted); margin: 0 0 26px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
 .card h3 { margin: 0 0 6px; font-size: 18px; }
@@ -116,10 +118,10 @@ footer p { margin: 6px 0; }
     <div class="phone"><img src="img/icon.png" alt=""><span>Locational</span></div>
   </div>
 
-  <section id="video" hidden>
+  <section id="video">
     <h2>See it work</h2>
     <p class="sub">Pick a place, press start, and every app on the phone sees the new location.</p>
-    <div class="card" style="aspect-ratio:16/9;display:grid;place-items:center;color:var(--muted)">The demo video of the phone apps goes here (unlisted on YouTube).</div>
+    <video controls preload="metadata" playsinline poster="/img/poster.jpg" src="/video/demo.mp4"></video>
   </section>
 
   <section id="get">
