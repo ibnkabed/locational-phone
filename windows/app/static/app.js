@@ -1,9 +1,10 @@
 "use strict";
-// The flyout of Locational Phone for Windows: the iPhones added by cable, the install with the key and the Apple
+// The window of Locational Phone (for Windows, and for Mac): the iPhones added by cable, the install with the key and the Apple
 // Account, and the renewal every 3 days that runs by itself.
 const $ = (id) => document.getElementById(id);
 const SECRET = document.querySelector('meta[name="lphone"]').content;
 const SITE = "https://locational-phone.pages.dev/";
+const STORE = /Mac/.test(navigator.platform) ? "the macOS Keychain" : "Windows Credential Manager";
 const api = async (path, body) => {
   const res = await fetch(path, { method: body ? "POST" : "GET",
     headers: body ? { "Content-Type": "application/json", "X-LPHONE": SECRET } : { "X-LPHONE": SECRET },
@@ -56,7 +57,7 @@ function draw() {
     if (form === p.udid) {
       html += `<label class="field">Your Locational Phone key<input id="key" autocomplete="off" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"></label>
         <label class="field">Apple Account email (a free one is enough)<input id="appleid" autocomplete="off" value="${esc(p.apple_id || localStorage.getItem("appleId") || "")}"></label>
-        <label class="check"><input type="checkbox" id="remember" checked><span>Keep the Apple sign-in in Windows Credential Manager, so the app is renewed every 3 days by itself.</span></label>
+        <label class="check"><input type="checkbox" id="remember" checked><span>Keep the Apple sign-in in , so the app is renewed every 3 days by itself.</span></label>
         <div class="row"><button class="go" data-go="${esc(p.udid)}" ${working ? "disabled" : ""}>Install</button><button class="btn" data-close="1">Cancel</button></div>`;
     } else {
       html += `<div class="row"><button class="go" data-form="${esc(p.udid)}" ${working ? "disabled" : ""}>${p.installed_at ? "Install again" : "Install Locational"}</button>

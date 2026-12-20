@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
 import logging
 import plistlib
 import subprocess
@@ -28,14 +29,14 @@ from .paths import CLOUD_URL, DATA, ROOT, VERSION
 
 log = logging.getLogger("lphone.installer")
 
-SERVICE = "LocationalPhone"               # where dlcore keeps the Apple sign-in in Windows Credential Manager
+SERVICE = "LocationalPhone"               # where dlcore keeps the Apple sign-in (Windows Credential Manager, or the Keychain on a Mac)
 DAY = 86_400
 VALID_S = 7 * DAY
 RENEW_EVERY = 3 * DAY
 RETRY_S = 3600
 RECORDS = DATA / "iphones.json"
 CACHE = DATA / "app"
-NO_WINDOW = 0x08000000
+NO_WINDOW = 0x08000000 if os.name == "nt" else 0     # creationflags exist on Windows only
 PAIR_KEYS = ("HostCertificate", "HostPrivateKey", "RootCertificate", "SystemBUID", "HostID")
 # The service's refusals that mean «this key does not open any more»: renewals stop until a new key is entered.
 STOPPED = {"key_invalid", "key_other_phone", "sub_inactive", "license_needed"}
@@ -58,11 +59,14 @@ class Refused(Exception):
         self.reason = reason
 
 
+CORE_NAME = "dlcore.exe" if os.name == "nt" else "dlcore"
+
+
 def core_exe() -> Path:
-    for candidate in (ROOT / "bin" / "dlcore.exe", ROOT.parent / "core" / "target" / "release" / "dlcore.exe"):
+    for candidate in (ROOT / "bin" / CORE_NAME, ROOT.parent / "core" / "target" / "release" / CORE_NAME):
         if candidate.exists():
             return candidate
-    return ROOT / "bin" / "dlcore.exe"
+    return ROOT / "bin" / CORE_NAME
 
 
 def phone_hash(udid: str) -> str:

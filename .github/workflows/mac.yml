@@ -1,0 +1,49 @@
+name: Mac
+
+# Locational Phone for Mac: builds the signing engine and the app on a macOS runner (no Mac here), runs the shared
+# core's tests, checks the built app with --selftest, and keeps the DMG as an artifact for the page.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["mac/**", "windows/app/**", "windows/core/**", "windows/requirements.txt", ".github/workflows/mac.yml"]
+
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the signing engine
+        working-directory: windows/core
+        run: cargo build --release
+
+      - name: Install the Python packages
+        run: |
+          grep -v -e '^pystray' windows/requirements.txt > "$RUNNER_TEMP/requirements.txt"
+          python -m pip install -r "$RUNNER_TEMP/requirements.txt"
+
+      - name: Run the shared core's tests
+        working-directory: windows/app
+        run: python -m pytest -q tests
+
+      - name: Build the app and the DMG
+        run: python mac/build.py
+
+      - name: Check the built app without a phone
+        run: |
+          "mac/dist/Locational Phone.app/Contents/MacOS/Locational Phone" --selftest
+          codesign --verify --deep --verbose=2 "mac/dist/Locational Phone.app"
+          hdiutil verify mac/dist/LocationalPhone-Mac.dmg
+
+      - name: Keep the DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: LocationalPhone-Mac
+          path: mac/dist/LocationalPhone-Mac.dmg
+          if-no-files-found: error

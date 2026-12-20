@@ -19,3 +19,5 @@ pairing.plist
 /windows/dist/
 /windows/build/
 __pycache__/
+/mac/dist/
+/mac/build/

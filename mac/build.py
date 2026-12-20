@@ -1,0 +1,68 @@
+"""Builds Locational Phone for Mac on a macOS runner (.github/workflows/mac.yml): no Mac is needed here.
+
+    cargo build --release (in windows/core)     ->  the signing engine, dlcore
+    python mac/build.py                          ->  mac/dist/Locational Phone.app and mac/dist/LocationalPhone-Mac.dmg
+
+The app is signed ad hoc only (no Apple Developer Program, owner 2026-12-20): the first open needs
+System Settings › Privacy & Security › «Open Anyway».
+"""
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+MAC = Path(__file__).resolve().parent
+REPO = MAC.parent
+APP = REPO / "windows" / "app"
+CORE = REPO / "windows" / "core" / "target" / "release" / "dlcore"
+DIST, WORK = MAC / "dist", MAC / "build"
+NAME = "Locational Phone"
+BUNDLE = DIST / f"{NAME}.app"
+DMG = DIST / "LocationalPhone-Mac.dmg"
+
+
+def version() -> str:
+    sys.path.insert(0, str(APP))
+    from lphone.paths import VERSION
+    return VERSION
+
+
+def build_app() -> None:
+    if not CORE.exists():
+        raise SystemExit("dlcore is missing: run cargo build --release in windows/core first.")
+    subprocess.run([
+        sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed", "--name", NAME,
+        "--icon", str(REPO / "Locational" / "Assets.xcassets" / "AppIcon.appiconset" / "AppIcon-1024.png"), "--osx-bundle-identifier", "io.github.ibnkabed.locationalphone",
+        "--paths", str(APP), "--add-data", f"{APP / 'static'}:static", "--add-data", f"{APP / 'assets'}:assets",
+        "--add-binary", f"{CORE}:bin",
+        "--collect-all", "pymobiledevice3", "--recursive-copy-metadata", "pymobiledevice3", "--collect-submodules", "uvicorn",
+        "--collect-submodules", "webview", "--exclude-module", "pytest", "--exclude-module", "IPython",
+        "--exclude-module", "tkinter", "--exclude-module", "av", "--exclude-module", "pystray",
+        "--distpath", str(DIST), "--workpath", str(WORK), "--specpath", str(WORK), str(MAC / "main.py"),
+    ], check=True, cwd=MAC)
+    info = BUNDLE / "Contents" / "Info.plist"
+    for key, value in (("CFBundleShortVersionString", version()), ("CFBundleVersion", version()),
+                       ("LSMinimumSystemVersion", "12.0"), ("NSHumanReadableCopyright", "Copyright (c) 2026 IbnKabed")):
+        subprocess.run(["plutil", "-replace", key, "-string", value, str(info)], check=True)
+    for name in ("LICENSE", "NOTICE"):
+        shutil.copy(REPO / name, BUNDLE / "Contents" / "Resources" / f"{name}.txt")
+    subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(BUNDLE)], check=True)   # ad hoc
+
+
+def build_dmg() -> None:
+    stage = WORK / "dmg"
+    shutil.rmtree(stage, ignore_errors=True)
+    stage.mkdir(parents=True)
+    subprocess.run(["ditto", str(BUNDLE), str(stage / BUNDLE.name)], check=True)
+    (stage / "Applications").symlink_to("/Applications")
+    DMG.unlink(missing_ok=True)
+    subprocess.run(["hdiutil", "create", "-volname", NAME, "-srcfolder", str(stage), "-ov", "-format", "UDZO", str(DMG)],
+                   check=True)
+
+
+if __name__ == "__main__":
+    build_app()
+    build_dmg()
+    print(DMG, DMG.stat().st_size)

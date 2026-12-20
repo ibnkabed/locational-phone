@@ -1,7 +1,7 @@
-"""Where Locational Phone for Windows keeps its files.
+"""Where Locational Phone (for Windows, and for Mac) keeps its files.
 
 Program files (page, icons, the signing engine) sit beside the code, or inside the bundle when frozen.
-User data (iPhones, the key, logs) lives in %LOCALAPPDATA%\\Locational Phone.
+User data (iPhones, the key, logs) lives in %LOCALAPPDATA%\\Locational Phone, or ~/Library/Application Support/Locational Phone.
 """
 from __future__ import annotations
 
@@ -17,7 +17,11 @@ if getattr(sys, "frozen", False):
 else:
     ROOT = Path(__file__).resolve().parents[1]
 
-DATA = Path(os.environ.get("LPHONE_DATA") or (Path(os.environ.get("LOCALAPPDATA", Path.home())) / APP_NAME))
+if sys.platform == "darwin":
+    _HOME = Path.home() / "Library" / "Application Support"
+else:
+    _HOME = Path(os.environ.get("LOCALAPPDATA", Path.home()))
+DATA = Path(os.environ.get("LPHONE_DATA") or (_HOME / APP_NAME))
 LOGS = DATA / "logs"
 STATIC = ROOT / "static"
 ASSETS = ROOT / "assets"
