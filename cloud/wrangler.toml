@@ -11,8 +11,8 @@ database_id = "d6d7d034-1ab6-4766-a90b-42e791b9d06e"
 
 [vars]
 # "0": the site answers only to the preview link. "1": public.
-LAUNCHED = "0"
+LAUNCHED = "1"
 MIN_VERSION = "1.0.0"
-GUMROAD_PRODUCT_ID = ""
-BUY_URL = ""
+GUMROAD_PRODUCT_ID = "uwkgBrxVmWCg1U279w_gsA=="
+BUY_URL = "https://ibnkabed.gumroad.com/l/locational-phone"
 # Secrets (wrangler pages secret put): SIGNING_KEY, PREVIEW_KEY, ADMIN_TOKEN (the same as Locational Pro's). Local copies: .secrets.local.json (never in Git).

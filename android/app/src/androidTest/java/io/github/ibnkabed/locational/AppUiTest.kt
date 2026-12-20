@@ -74,10 +74,10 @@ class AppUiTest {
         waitFor("Ready")
         shot("01-start")
 
-        rule.onNodeWithTag("search").performTextInput("21.422487, 39.826206")
+        rule.onNodeWithTag("search").performTextInput("48.858370, 2.294481")
         rule.onNodeWithTag("search").performImeAction()
         rule.waitUntil(10_000) { rule.onAllNodes(hasTestTag("coordinates")).fetchSemanticsNodes().isNotEmpty() }
-        waitFor("21.422487")
+        waitFor("48.858370")
         Thread.sleep(5000) // map tiles and the place name
         shot("02-place-chosen")
 
@@ -106,8 +106,8 @@ class AppUiTest {
         waitFor("Location changed", 20_000)
         Thread.sleep(1500)
         val changed = gps()
-        assertTrue("GPS: $changed", changed != null && kotlin.math.abs(changed.latitude - 21.422487) < 1e-4 &&
-            kotlin.math.abs(changed.longitude - 39.826206) < 1e-4 && changed.isMock)
+        assertTrue("GPS: $changed", changed != null && kotlin.math.abs(changed.latitude - 48.858370) < 1e-4 &&
+            kotlin.math.abs(changed.longitude - 2.294481) < 1e-4 && changed.isMock)
         waitFor("(changed)")
         shot("07-changed")
         waitFor("The real location is back", 20_000)
@@ -124,7 +124,7 @@ class AppUiTest {
         shot("09-returned-by-hand")
 
         press("places")
-        waitFor("21.422487")
+        waitFor("48.858370")
         shot("10-places-used")
         tap("Done")
         assertEquals(Phase.Idle, Engine.state.value.phase)

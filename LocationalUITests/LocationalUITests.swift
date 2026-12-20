@@ -38,10 +38,10 @@ final class LocationalUITests: XCTestCase {
         shot("01-start")
 
         search.tap()
-        search.typeText("21.422487, 39.826206\n")
+        search.typeText("48.858370, 2.294481\n")
         let coords = app.staticTexts["coordinates"]
         XCTAssertTrue(coords.waitForExistence(timeout: 10))
-        XCTAssertTrue(coords.label.contains("21.422487"), coords.label)
+        XCTAssertTrue(coords.label.contains("48.858370"), coords.label)
         sleep(2)
         shot("02-place-chosen")
 
