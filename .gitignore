@@ -21,3 +21,4 @@ pairing.plist
 __pycache__/
 /mac/dist/
 /mac/build/
+/cloud-artifacts/

@@ -4,9 +4,6 @@ name: Mac
 # core's tests, checks the built app with --selftest, and keeps the DMG as an artifact for the page.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["mac/**", "windows/app/**", "windows/core/**", "windows/requirements.txt", ".github/workflows/mac.yml"]
 
 jobs:
   mac:
