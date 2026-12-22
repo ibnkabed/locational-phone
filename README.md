@@ -11,11 +11,11 @@
 </p>
 
 <p align="center">
-  <a href="https://locational-phone.pages.dev"><img src=".github/readme/get.svg" width="300" alt="Get it for iPhone and Android"></a>
+  <a href="https://youtu.be/G9LqDDi96R0"><img src=".github/readme/demo.gif" width="760" alt="Locational Phone in one minute: pick a place, change the location on a timer, bring the real location back"></a>
 </p>
 
 <p align="center">
-  <a href="https://youtu.be/G9LqDDi96R0"><img src=".github/readme/demo.gif" width="760" alt="Locational Phone in one minute: pick a place, change the location on a timer, bring the real location back"></a>
+  <a href="https://locational-phone.pages.dev"><img src=".github/readme/get.svg" width="300" alt="Get it for iPhone and Android"></a>
 </p>
 
 <p align="center">
