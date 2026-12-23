@@ -30,7 +30,7 @@ function ask(text, initial) {
     const done = (v) => { $("ask").hidden = true; $("askyes").onclick = $("askno").onclick = input.onkeydown = null; resolve(v); };
     $("askyes").onclick = () => done(withInput ? input.value : true);
     $("askno").onclick = () => done(withInput ? null : false);
-    input.onkeydown = (e) => { if (e.key === "Enter") done(input.value); if (e.key === "Escape") done(null); };
+    input.onkeydown = (e) => { if (e.key === "Enter") done(input.value); };
   });
 }
 
@@ -139,7 +139,10 @@ document.addEventListener("click", async (e) => {
     }
   }
 });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("ask").hidden) api("/api/window/hide", {}).catch(() => {}); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || e.isComposing) return;
+  if (!$("ask").hidden) $("askno").click(); else api("/api/window/hide", {}).catch(() => {});
+});
 if (/Mac/.test(navigator.platform)) $("hide").hidden = true;   // a Mac window has its own close button
 refresh();
 setInterval(() => { if (!working && !form) refresh(); }, 5000);
