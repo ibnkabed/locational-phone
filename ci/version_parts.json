@@ -1,0 +1,24 @@
+{
+  "iPhone": {
+    "version": [
+      ["Locational/Info.plist", "CFBundleShortVersionString</key>\\s*<string>([^<]+)"]
+    ],
+    "paths": ["Locational", "project.yml"]
+  },
+  "Android": {
+    "version": [
+      ["android/app/build.gradle.kts", "versionName = \"([^\"]+)\""]
+    ],
+    "paths": ["android/app/src", "android/app/build.gradle.kts"]
+  },
+  "Desktop": {
+    "version": [
+      ["windows/app/lphone/paths.py", "(?m)^VERSION = \"([^\"]+)\""],
+      ["windows/tools/version_info.txt", "filevers=\\(([^)]+)\\)"],
+      ["windows/tools/version_info.txt", "prodvers=\\(([^)]+)\\)"],
+      ["windows/tools/version_info.txt", "'FileVersion', '([^']+)'"],
+      ["windows/tools/version_info.txt", "'ProductVersion', '([^']+)'"]
+    ],
+    "paths": ["windows/app", "windows/core", "windows/requirements.txt", "windows/tools/build.py", "windows/tools/setup.iss", "windows/tools/version_info.txt", "mac"]
+  }
+}

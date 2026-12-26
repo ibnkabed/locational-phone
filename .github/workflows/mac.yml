@@ -32,6 +32,9 @@ jobs:
       - name: Build the app and the DMG
         run: python mac/build.py
 
+      - name: Check the version inside the app
+        run: python ci/version_guard.py verify "mac/dist/Locational Phone.app/Contents/Info.plist" Desktop
+
       - name: Check the built app without a phone
         run: |
           "mac/dist/Locational Phone.app/Contents/MacOS/Locational Phone" --selftest

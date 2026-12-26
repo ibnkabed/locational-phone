@@ -119,6 +119,7 @@ def build_site() -> None:
 
 
 if __name__ == "__main__":
+    subprocess.run([sys.executable, str(REPO / "ci" / "version_guard.py"), "build", "Desktop"], check=True)
     step = sys.argv[1] if len(sys.argv) > 1 else "all"
     if step in ("app", "all"):
         build_app()

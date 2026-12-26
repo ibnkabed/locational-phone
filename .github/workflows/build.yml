@@ -24,6 +24,10 @@ jobs:
       - name: Fetch idevice
         run: bash tools/fetch-idevice.sh
 
+      - name: Number this build (CFBundleVersion = Info.plist base + minutes since 2026)
+        # Never lowered, never reused, whichever service or workflow builds it. The visible version is raised by hand.
+        run: python3 ci/version_guard.py number Locational/Info.plist
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
@@ -47,6 +51,7 @@ jobs:
           ditto "$app_path" "artifact/Payload/$(basename "$app_path")"
           test ! -e "artifact/Payload/$(basename "$app_path")/pairing.plist"
           test ! -e "artifact/Payload/$(basename "$app_path")/pass.txt"
+          python3 ci/version_guard.py verify "artifact/Payload/$(basename "$app_path")/Info.plist" iPhone
           cd artifact
           /usr/bin/zip -qry Locational-unpaired.ipa Payload
           shasum -a 256 Locational-unpaired.ipa > Locational-unpaired.ipa.sha256
